@@ -8,22 +8,38 @@
 Generate Software Bill of Materials (SBOM) and scan dependencies for known vulnerabilities — in one command. Open-source, free, no account required.
 
 ```
-$ vulnledger scan ./my-project
+$ vulnledger ./my-project
 
-  ▄   ▄  VulnLedger v0.2.0
-  ▀█▄▄█▀  SBOM Generator & Vulnerability Scanner
+                        .:==+*###**+==:.
+                    .:=+*#%%#%%%%%%%#%%*+=:.
+                  :=*#%%#%%%%%%%%%%%%%%%#%%*=:.
+                :=*%%%%#%%%%%%%%%%%%%%%#%%%%%*=:
+               =*%%%%%%*+==--::::--==+*%%%%%%%*=.
+              =*%%%%*=:                    :=*%%%%*=.
+             =*%%#*-.                          .-*#%%*=.
+            -#%%*=.          ............          .=*%%#-
+           .+%%+.          .::::::::::::::.          .+%%+.
+           -%%*          .::      VULN      ::.          *%%-
+           -%%*         .::    LEDGER ◄◄    ::.         *%%-
+           -%%*         .::      VULN      ::.         *%%-
+           -%%*          .::      VULN      ::.          *%%-
+            +%%+.          .::::::::::::::.          .+%%+
+            -#%%*=.          ............          .=*%%#-
+             =*%%#*-.                          .-*#%%*=.
+              =*%%%%*=:                    :=*%%%%*=.
+               =*%%%%%%*+==--::::--==+*%%%%%%%*=.
+                :=*%%%%#%%%%%%%%%%%%%%%#%%%%%*=:.
+                  :=*#%%#%%%%%%%%%%%%%%%#%%*=:.
+                    .:=+*#%%#%%%%%%%#%%*+=:.
+                        .:==+*###**+==:.
 
-  Found 217 components
+  ● initializing vulnledger engine v1.0.0
+  ● loading SBOM catalog (SPDX · CycloneDX · SWID)
+  ● loading CVE/NVD & GHSA advisory feeds
+  ● loading compliance rulesets (EU CRA · NIST SSDF · ISO 27001)
+  ● ready — awaiting target
 
-  Severity   Count
-  ──────────────────
-  CRITICAL       1
-  HIGH           7
-  MEDIUM         0
-  LOW            4
-  UNKNOWN       12
-  ──────────────────
-  TOTAL         24
+  CRITICAL 1   HIGH 7   MEDIUM 0   LOW 4   total deps 217
 ```
 
 ## Install
@@ -39,17 +55,14 @@ pip install vulnledger
 ## Usage
 
 ```bash
-# Scan a project
-vulnledger scan /path/to/project
+# Scan a project (interactive — splash + path prompt + report)
+vulnledger /path/to/project
 
-# Interactive mode
-vulnledger
+# Non-interactive (path as argument)
+vulnledger /path/to/project
 
-# Save report to JSON
-vulnledger scan /path/to/project -o report.json
-
-# SBOM only (skip vulnerability check)
-vulnledger scan /path/to/project --sbom-only
+# Help
+vulnledger --help
 ```
 
 ## Features
@@ -57,9 +70,9 @@ vulnledger scan /path/to/project --sbom-only
 - **CycloneDX SBOM** — generated via Syft, industry-standard format
 - **Vulnerability scanning** — checks packages against OSV.dev (no local DB)
 - **20+ ecosystems** — Python, npm, Go, Maven, Cargo, NuGet, RubyGems, and more
-- **Interactive TUI** — `vulnledger` with no args enters a rich terminal interface
-- **JSON export** — `--output` flag for CI/CD pipelines
-- **Rich summaries** — color-coded severity tables, CVE details, upsell panels
+- **ASCII art banner** — works in every terminal, IDE, CI/CD, and AI coding assistant
+- **Color-coded severity tables** — Rich-powered output
+- **No account required** — fully free and open-source
 
 ## Requirements
 
@@ -73,10 +86,10 @@ git clone https://github.com/AKUMA-creator-ng/Vulnledger.git
 cd Vulnledger
 python -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -e .
 
 # Run the CLI
-python -m cli.main scan ./my-project
+vulnledger ./my-project
 ```
 
 ## License

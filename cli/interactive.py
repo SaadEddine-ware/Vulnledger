@@ -4,16 +4,14 @@ vulnledger — beautiful CLI interface for SBOM scanning.
 UI layer. Calls scan_project_and_report from main.py for the actual scan.
 """
 
-import os
 import sys
 import time
-import shutil
 import threading
 import select
 import tty
 import termios
+import atexit
 from pathlib import Path
-from io import StringIO
 
 from PIL import Image, ImageEnhance
 from rich.console import Console, Group
@@ -206,7 +204,6 @@ def run_splash_animation(img_width):
 
 # ───────────────────────── INPUT PHASE ─────────────────────────
 def get_project_path(top_lines, bot_lines, img_width):
-    # Fallback for non-TTY (piped input, CI, etc.)
     if not sys.stdin.isatty():
         try:
             val = input().strip()
@@ -216,6 +213,15 @@ def get_project_path(top_lines, bot_lines, img_width):
 
     fd = sys.stdin.fileno()
     old_settings = termios.tcgetattr(fd)
+
+    def restore():
+        try:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        except Exception:
+            pass
+
+    import atexit
+    atexit.register(restore)
 
     typed = []
     cursor_visible = True
@@ -242,7 +248,25 @@ def get_project_path(top_lines, bot_lines, img_width):
                     if ch in ("\r", "\n"):
                         break
                     if ch == "\x1b":
-                        typed = []
+                        # Consume full escape sequence (arrows, mouse scroll, etc.)
+                        r2, _, _ = select.select([sys.stdin], [], [], 0.02)
+                        if r2:
+                            nxt = sys.stdin.read(1)
+                            if nxt == "[":
+                                seq = "["
+                                while True:
+                                    r3, _, _ = select.select([sys.stdin], [], [], 0.01)
+                                    if not r3:
+                                        break
+                                    c = sys.stdin.read(1)
+                                    seq += c
+                                    if ord(c) >= 0x40 and ord(c) <= 0x7E:
+                                        break
+                            elif nxt == "O":
+                                r3, _, _ = select.select([sys.stdin], [], [], 0.01)
+                                if r3:
+                                    sys.stdin.read(1)
+                        # Ignore all escape sequences
                         continue
                     if ch in ("\x7f", "\x08"):
                         if typed:
@@ -261,7 +285,8 @@ def get_project_path(top_lines, bot_lines, img_width):
 
                 frame += 1
     finally:
-        termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        restore()
+        atexit.unregister(restore)
 
     return "".join(typed).strip()
 

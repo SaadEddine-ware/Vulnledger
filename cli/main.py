@@ -264,5 +264,13 @@ def version():
     console.print("[bold]Vuln DB:[/]  OSV.dev")
 
 
+@cli.command()
+def reset():
+    """Reset terminal settings (recover from a crashed interactive mode)."""
+    import subprocess
+    subprocess.run(["stty", "sane"], capture_output=True)
+    console.print("[green]Terminal restored.[/]")
+
+
 if __name__ == "__main__":
     cli()

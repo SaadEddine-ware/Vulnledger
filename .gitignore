@@ -13,3 +13,10 @@ build/
 .mypy_cache/
 .ruff_cache/
 stripe_APIs-keys
+
+# Private — excluded from public repo
+app/
+references-and-phases/
+PROGRESS.txt
+run.sh
+vulnledger.db

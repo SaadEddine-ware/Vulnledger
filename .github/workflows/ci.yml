@@ -13,7 +13,9 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-      - name: Check imports
+      - name: CLI imports check
         run: |
           python -c "from cli.main import cli; print('CLI imports OK')"
-          python -c "from app.database import Base; print('App imports OK')"
+      - name: Smoke test
+        run: |
+          python -m cli.main version

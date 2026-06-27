@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VulnLedger{% endblock %}</title>
+    <link rel="stylesheet" href="/static/custom.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 10L15 25v20c0 25 15 35 35 45 20-10 35-20 35-45V25L50 10z' fill='%236366f1' opacity='0.8'/><path d='M42 55l-8-8-4 4 12 12 20-20-4-4z' fill='%23fff' opacity='0.9'/></svg>">
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    {% if posthog_key %}
+    <script>
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=[]),_.i=[],_.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("head")[0]).appendChild(p);var u=t.posthog;s.api_host||(s.api_host="https://app.posthog.com");var _=s;_.init=function(t,e,o){u.init(t,e,o),u.is_snippet&&(_.is_snippet=!0)},_.i=[],_.ui={},_.people=_.people||{},_.toString=function(t){var e="posthog";return"posthog"!==t&&(e+="."+t),e+(_.i.length?" "+_.i.join(", "):"")},_.people.toString=function(){return _.toString("people")},_.i.push(["init",i,s,a])}(document,window.location.href,{api_host:"https://app.posthog.com",loaded:function(){window.posthog.init("{{ posthog_key }}",{api_host:"https://app.posthog.com",person_profiles:"identified_only"})}});
+    </script>
+    {% endif %}
+</head>
+<body>
+    <div id="bg-portrait"></div>
+    <div id="bg-overlay"></div>
+
+    <div class="page-wrap">
+        <nav class="glass-nav">
+            <a href="/" class="brand">VulnLedger</a>
+            <ul class="nav-links">
+                <li><a href="/features">Features</a></li>
+                <li><a href="/pricing">Pricing</a></li>
+                <li><a href="/compare">Compare</a></li>
+                {% if user %}
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/teams">Teams</a></li>
+                {% if user.tier in ("pro", "team", "enterprise") %}
+                <li><a href="/alerts/settings">Alerts</a></li>
+                <li><a href="/policies">Policies</a></li>
+                <li><a href="/ci-cd-setup">CI/CD</a></li>
+                {% endif %}
+                {% if user.tier == "enterprise" %}
+                <li><a href="/enterprise/compliance">Compliance</a></li>
+                <li><a href="/enterprise/roles">Roles</a></li>
+                <li><a href="/enterprise/api-keys">API Keys</a></li>
+                <li><a href="/enterprise/retention">Retention</a></li>
+                {% endif %}
+                <li><a href="/profile">{{ user.email }}</a></li>
+                <li><a href="/logout">Logout</a></li>
+                {% else %}
+                <li><a href="/login">Login</a></li>
+                <li><a href="/register">Register</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <main class="container">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="page-footer">
+            VulnLedger v0.1.0 &mdash; SBOM Generator &amp; Vulnerability Tracker
+        </footer>
+    </div>
+
+    <script>
+    (function() {
+        var bg = document.getElementById('bg-portrait');
+        if (!bg) return;
+        var centerX = window.innerWidth / 2;
+        var centerY = window.innerHeight / 2;
+        var maxMove = 8;
+        document.addEventListener('mousemove', function(e) {
+            var deltaX = (e.clientX - centerX) / centerX;
+            var deltaY = (e.clientY - centerY) / centerY;
+            bg.style.transform = 'translate(' + (deltaX * maxMove) + 'px, ' + (deltaY * maxMove) + 'px)';
+        });
+        window.addEventListener('resize', function() {
+            centerX = window.innerWidth / 2;
+            centerY = window.innerHeight / 2;
+        });
+    })();
+    </script>
+</body>
+</html>

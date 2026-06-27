@@ -1,0 +1,53 @@
+{% if vulns %}
+<table>
+    <thead>
+        <tr>
+            <th>CVE ID</th>
+            <th>Severity</th>
+            <th>Package</th>
+            <th>Installed</th>
+            <th>Fixed In</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for vuln in vulns %}
+        <tr>
+            <td>{% if vuln.url %}<a href="{{ vuln.url }}" target="_blank" title="View on NVD">{{ vuln.cve_id }}</a>{% else %}{{ vuln.cve_id }}{% endif %}</td>
+            <td><span class="badge badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span></td>
+            <td><code>{{ vuln.package_name }}</code></td>
+            <td>{{ vuln.installed_version }}</td>
+            <td>
+                {% if vuln.fixed_version and vuln.fixed_version != "unfixed" %}
+                    <span style="color: green;">{{ vuln.fixed_version }}</span>
+                {% else %}
+                    <span style="color: #888;">No fix available</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if vuln.description %}
+                    <small>{{ vuln.description[:100] }}{% if vuln.description|length > 100 %}...{% endif %}</small>
+                {% else %}
+                    <small style="color: #888;">No description</small>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if total > per_page %}
+<footer style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0;">
+    <small>{{ total }} total vulnerabilities</small>
+    <div style="display: flex; gap: 0.5rem;">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}&per_page={{ per_page }}" role="button" class="outline" style="padding: 0.2rem 0.6rem;">&larr; Previous</a>
+        {% endif %}
+        {% if page * per_page < total %}
+        <a href="?page={{ page + 1 }}&per_page={{ per_page }}" role="button" class="outline" style="padding: 0.2rem 0.6rem;">Next &rarr;</a>
+        {% endif %}
+    </div>
+</footer>
+{% endif %}
+{% else %}
+<p><em>No vulnerabilities match your filters.</em></p>
+{% endif %}

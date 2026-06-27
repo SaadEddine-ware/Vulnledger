@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Alerts &amp; Notifications - VulnLedger{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>Alerts &amp; Notifications</h1>
+    <p>Never miss a critical vulnerability again. Get alerts in email, Slack, or your preferred channel the moment a new CVE affects your stack.</p>
+    <a href="/register" class="btn btn-primary">Set Up Alerts Free</a>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Notification channels</h2>
+    <div class="feature-grid" style="margin-top:1rem;">
+        <div>
+            <h3>Email alerts</h3>
+            <p>Get detailed vulnerability reports delivered to your inbox. Customizable digest (instant, daily, weekly).</p>
+        </div>
+        <div>
+            <h3>Slack integration</h3>
+            <p>Send alerts to specific Slack channels. Tag the right team based on severity level.</p>
+        </div>
+        <div>
+            <h3>Webhooks</h3>
+            <p>Integrate with PagerDuty, OpsGenie, or your own custom endpoint. Full JSON payload with CVE details.</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Smart alerting rules</h2>
+    <p>Not all vulnerabilities are equal. VulnLedger lets you configure precise alerting rules:</p>
+    <ul style="list-style:disc;padding-left:1.5rem;color:var(--text-secondary);">
+        <li>Alert only on critical and high severity</li>
+        <li>Ignore known false positives (integrated with VEX)</li>
+        <li>Escalate if vulnerability remains unpatched after N days</li>
+        <li>Route alerts to different teams based on package ecosystem</li>
+    </ul>
+</div>
+
+<div class="glass-card">
+    <h2>Benchmark: Alert response time</h2>
+    <p style="margin-bottom:1rem;">Time from CVE publication to team notification (smaller is better)</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger Pro</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:15%;">&lt; 15 minutes</div></div>
+            <div class="benchmark-value">15m</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:45%;">~2-4 hours</div></div>
+            <div class="benchmark-value">4h</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">GitHub Dependabot</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:65%;">~8-24 hours</div></div>
+            <div class="benchmark-value">24h</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Manual checks</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:100%;">Days to never</div></div>
+            <div class="benchmark-value">Days</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

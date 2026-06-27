@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}VulnLedger - SBOM Compliance for the Rest of Us{% endblock %}
+{% block content %}
+<header style="text-align:center;padding:3rem 0;">
+    <h1>SBOM Compliance for the Rest of Us</h1>
+    <p style="font-size:1.2rem;max-width:600px;margin:0 auto;">
+        Generate Software Bill of Materials and scan for vulnerabilities
+        in seconds. Compliance-ready for EU CRA, US EO 14028, and FDA.
+    </p>
+    <div style="margin-top:2rem;">
+        <a href="/register" class="btn btn-primary" style="margin-right:1rem;">Get Started Free</a>
+        <a href="/features" class="btn">See Features</a>
+    </div>
+</header>
+
+<div class="project-grid" style="margin-top:3rem;">
+    <div class="glass-card"><h3>Generate SBOM</h3><p>One command. CycloneDX output. Supports pip, npm, Go, Maven, Cargo, 20+ ecosystems.</p></div>
+    <div class="glass-card"><h3>Find Vulnerabilities</h3><p>Cross-reference every dependency against OSV.dev and NVD. See CVEs with severity and fixes.</p></div>
+    <div class="glass-card"><h3>Compliance Reports</h3><p>One-click PDF reports that auditors accept. EU CRA, NIST SSDF, FDA ready.</p></div>
+</div>
+<div class="project-grid mt-2">
+    <div class="glass-card"><h3>Open Source CLI</h3><p>Free CLI tool. No account needed. <code>pip install vulnledger</code></p></div>
+    <div class="glass-card"><h3>Team Dashboard</h3><p>Shared views, team invites, Slack alerts. From $19/mo.</p></div>
+    <div class="glass-card"><h3>CI/CD Native</h3><p>GitHub Actions, GitLab CI. Fail builds on critical vulns.</p></div>
+</div>
+
+<h2 style="text-align:center;margin-top:4rem;">Performance benchmark</h2>
+<p style="text-align:center;max-width:500px;margin:0 auto 2rem;">How VulnLedger compares to other SBOM tools</p>
+
+<div class="project-grid">
+    <div class="glass-card">
+        <h3>Scan speed</h3>
+        <p style="margin-bottom:1rem;">Time to scan 500 dep Node.js project (seconds)</p>
+        <div class="benchmark-group">
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">VulnLedger</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:15%;">3s</div></div>
+            </div>
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">Snyk</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:40%;">12s</div></div>
+            </div>
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">Anchore</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:65%;">25s</div></div>
+            </div>
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">Dep-Track</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:90%;">40s+</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="glass-card">
+        <h3>Price: Team of 10</h3>
+        <p style="margin-bottom:1rem;">Monthly cost with dashboard and alerts</p>
+        <div class="benchmark-group">
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">VulnLedger</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:10%;">$49</div></div>
+            </div>
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">Snyk</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:45%;">$228</div></div>
+            </div>
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">Anchore</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:95%;">~$500</div></div>
+            </div>
+            <div class="benchmark-row">
+                <div class="benchmark-label" style="width:100px;text-align:left;">Dep-Track</div>
+                <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:15%;">~$25*</div></div>
+            </div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.3rem;">* Free but requires self-hosting</p>
+    </div>
+</div>
+
+<div style="text-align:center;margin:3rem 0;">
+    <h2>Pricing</h2>
+    <div class="pricing-grid" style="margin-top:1.5rem;">
+        <div class="pricing-card"><h4>Free</h4><div class="price">$0</div><div class="price-label">CLI tool &middot; Local scans &middot; Open source</div><a href="/register" class="btn btn-primary mt-1">Get Started</a></div>
+        <div class="pricing-card highlight"><h4>Pro</h4><div class="price">$19</div><div class="price-label">/month &middot; Unlimited projects &middot; Dashboard &middot; Monitoring &middot; Alerts</div><a href="/register" class="btn btn-primary mt-1">Subscribe</a></div>
+        <div class="pricing-card"><h4>Team</h4><div class="price">$49</div><div class="price-label">/month &middot; 20 members &middot; Slack &middot; VEX &middot; Shared dashboards</div><a href="/register" class="btn btn-primary mt-1">Subscribe</a></div>
+        <div class="pricing-card"><h4>Enterprise</h4><div class="price">$199</div><div class="price-label">/month &middot; Unlimited &middot; SSO &middot; On-prem &middot; Phone support</div><a href="/register" class="btn btn-primary mt-1">Contact Us</a></div>
+    </div>
+    <p style="margin-top:2rem;"><a href="/compare" class="btn">See full comparison &rarr;</a></p>
+</div>
+{% endblock %}

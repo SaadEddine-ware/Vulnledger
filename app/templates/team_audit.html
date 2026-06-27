@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Audit Log - {{ team.name }} - VulnLedger{% endblock %}
+{% block content %}
+<div class="mb-2">
+    <a href="/team/{{ team.id }}">&larr; Back to {{ team.name }}</a>
+</div>
+<div class="flex flex-between flex-wrap gap-1 mb-2">
+    <h1 style="margin:0;">Audit Log</h1>
+</div>
+<div class="glass-card">
+    {% if logs %}
+    <table class="vuln-table">
+        <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Resource</th><th>Details</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td><small>{{ log.created_at.strftime('%Y-%m-%d %H:%M') if log.created_at else 'N/A' }}</small></td>
+                <td>{{ users[log.user_id].email if log.user_id in users else 'Unknown' }}</td>
+                <td><span class="badge">{{ log.action }}</span></td>
+                <td><small>{{ log.resource_type or '—' }} {{ ('#' ~ log.resource_id) if log.resource_id else '' }}</small></td>
+                <td><small>{{ log.details }}</small></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align:center;padding:1rem;color:var(--text-muted);">No audit log entries yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Custom Roles - VulnLedger{% endblock %}
+{% block content %}
+<h1>Custom Roles</h1>
+<p style="color:var(--text-muted);">Define custom permission sets for team members.</p>
+
+{% if admin_of %}
+<div class="glass-card mb-2">
+    <div class="card-header">Create Custom Role</div>
+    <form action="/api/enterprise/roles" method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="team_id">Team</label>
+                <select class="form-input" id="team_id" name="team_id" required>
+                    {% for tid in admin_of %}
+                    <option value="{{ tid }}">{{ teams[tid].name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="name">Role Name</label>
+                <input class="form-input" type="text" id="name" name="name" placeholder="Security Auditor" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="permissions">Permissions (comma-separated)</label>
+            <input class="form-input" type="text" id="permissions" name="permissions" placeholder="view, export" required>
+            <small style="color:var(--text-muted);">Valid: view, scan, schedule, manage_members, manage_projects, manage_policies, manage_alerts, export</small>
+        </div>
+        <button class="btn btn-primary" type="submit">Create Role</button>
+    </form>
+</div>
+{% endif %}
+
+{% if roles %}
+<div class="project-grid">
+    {% for role in roles %}
+    <div class="glass-card">
+        <div class="card-header">
+            <strong>{{ role.name }}</strong>
+            <span class="badge">{{ teams[role.team_id].name if role.team_id in teams else 'Unknown' }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem;padding:0.5rem 0;">
+            {% for perm in role.permissions %}
+            <span class="badge badge-green">{{ perm }}</span>
+            {% endfor %}
+        </div>
+        <div class="card-footer flex flex-between">
+            <small>Created {{ role.created_at.strftime('%Y-%m-%d') if role.created_at else '' }}</small>
+            {% if role.team_id in admin_of %}
+            <form action="/api/enterprise/roles/{{ role.id }}/delete" method="post" onsubmit="return confirm('Delete this role?')">
+                <button class="btn btn-sm">Delete</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state">
+    <h3>No custom roles defined</h3>
+    <p>Create custom permission sets to fine-tune access for your team members.</p>
+</div>
+{% endif %}
+{% endblock %}

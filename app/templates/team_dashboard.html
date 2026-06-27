@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }} - VulnLedger{% endblock %}
+{% block content %}
+<div class="flex flex-between flex-wrap gap-1 mb-2">
+    <div>
+        <h1 style="margin:0;">{{ team.name }}</h1>
+        <p style="margin:0;color:var(--text-muted);">Team dashboard &middot; {{ stats.total_projects }} projects &middot; {{ members|length }} members</p>
+    </div>
+    <div class="flex gap-1">
+        {% if membership.role == "admin" %}
+        <a href="/team/{{ team.id }}/settings" class="btn btn-sm">Settings</a>
+        {% endif %}
+        <a href="/team/{{ team.id }}/audit" class="btn btn-sm">Audit Log</a>
+        <a href="/teams" class="btn btn-sm">&larr; All Teams</a>
+    </div>
+</div>
+
+{% if pending_invites > 0 and membership.role == "admin" %}
+<div class="glass-card mb-2" style="border-left:3px solid #f57c00;">
+    <p><strong>{{ pending_invites }} pending invite{{ 's' if pending_invites != 1 else '' }}</strong> &middot; <a href="/team/{{ team.id }}/settings">Manage invites</a></p>
+</div>
+{% endif %}
+
+{% if user.tier in ("pro", "team", "enterprise") %}
+<div class="stat-grid">
+    <div class="stat-card"><div class="stat-number">{{ stats.total_projects }}</div><div class="stat-label">Projects</div></div>
+    <div class="stat-card"><div class="stat-number">{{ stats.total_scans }}</div><div class="stat-label">Scans</div></div>
+    <div class="stat-card"><div class="stat-number">{{ stats.total_vulns }}</div><div class="stat-label">Total Vulns</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:#d32f2f;">{{ stats.critical }}</div><div class="stat-label">Critical</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:#f57c00;">{{ stats.high }}</div><div class="stat-label">High</div></div>
+</div>
+{% endif %}
+
+<div class="project-grid mb-2">
+    <div class="glass-card">
+        <div class="card-header">Members</div>
+        <table class="vuln-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+            <tbody>
+                {% for tm, u in members %}
+                <tr>
+                    <td>{{ u.full_name or "—" }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'green' if tm.role == 'admin' else 'yellow' if tm.role == 'member' else 'low' }}">{{ tm.role }}</span>
+                        {% if u.id == team.owner_id %}<span class="badge">owner</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;padding:0.25rem 0;">
+            {% if membership.role in ("admin", "member") %}
+            <a href="/team/{{ team.id }}/settings" class="btn btn-sm">Invite Members</a>
+            {% endif %}
+            <a href="/" class="btn btn-sm">Create Project for Team</a>
+        </div>
+    </div>
+</div>
+
+<h2>Team Projects</h2>
+{% if projects %}
+<div class="project-grid">
+    {% for proj in projects %}
+    {% set latest_scan = '' %}
+    <div class="glass-card">
+        <div class="card-header">
+            <a href="/projects/{{ proj.id }}"><strong>{{ proj.name }}</strong></a>
+        </div>
+        {% if proj.description %}<p>{{ proj.description }}</p>{% endif %}
+        <div class="card-footer flex flex-between">
+            <small>Created: {{ proj.created_at.strftime('%Y-%m-%d') if proj.created_at else 'N/A' }}</small>
+            <a href="/projects/{{ proj.id }}" class="btn btn-sm">View</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state">
+    <h3>No team projects yet</h3>
+    <p>Create projects under this team to share scans and vulnerability data.</p>
+</div>
+{% endif %}
+{% endblock %}

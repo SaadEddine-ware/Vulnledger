@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}API &amp; Integrations - VulnLedger{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>API &amp; Integrations</h1>
+    <p>Connect VulnLedger with your existing toolchain. REST API, webhooks, and native integrations with the tools your team already uses.</p>
+    <a href="/register" class="btn btn-primary">Start Free</a>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Integration ecosystem</h2>
+    <div class="feature-grid" style="margin-top:1rem;">
+        <div>
+            <h3>REST API</h3>
+            <p>Full CRUD API for projects, scans, and vulnerabilities. Automate everything programmatically.</p>
+        </div>
+        <div>
+            <h3>Webhooks</h3>
+            <p>Real-time events. Trigger your own workflows when scans complete, vulnerabilities are found, or policies fail.</p>
+        </div>
+        <div>
+            <h3>Slack + Jira</h3>
+            <p>Send alerts to Slack. Create Jira tickets automatically for critical vulnerabilities.</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>API first design</h2>
+    <p>Everything you can do in the dashboard, you can do through the API. Generate SBOMs, trigger scans, export reports — all from your scripts and CI/CD pipelines.</p>
+    <p>API keys with granular permissions. Audit logging for every API call. Rate limits designed for production use.</p>
+</div>
+
+<div class="glass-card">
+    <h2>Benchmark: Integration breadth</h2>
+    <p style="margin-bottom:1rem;">Number of native integrations available</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger Pro</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:85%;">Slack, Jira, GitHub, GitLab, Jenkins, Webhooks, PagerDuty</div></div>
+            <div class="benchmark-value">7</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:90%;">Slack, Jira, GitHub, GitLab, Jenkins, Webhooks, Azure, Datadog</div></div>
+            <div class="benchmark-value">8</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Dependency-Track</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:40%;">Webhooks, LDAP, OIDC</div></div>
+            <div class="benchmark-value">3</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:30%;">Webhooks, Kubernetes</div></div>
+            <div class="benchmark-value">2</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

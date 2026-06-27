@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Welcome to VulnLedger{% endblock %}
+{% block content %}
+<style>
+.step { display: none; }
+.step.active { display: block; }
+.step-indicators { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 2rem; }
+.step-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: background 0.3s; }
+.step-dot.active { background: #6366f1; }
+.step-dot.done { background: #22c55e; }
+.onboarding-card { max-width: 600px; margin: 2rem auto; padding: 2rem; }
+</style>
+
+<div class="onboarding-card glass-card">
+  <div class="step-indicators">
+    <div class="step-dot active" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+  </div>
+
+  <!-- Step 0: Welcome -->
+  <div class="step active" id="step-0">
+    <h2>Welcome to VulnLedger</h2>
+    <p>Let's get your first project scanned in 3 steps.</p>
+    <p>VulnLedger generates an SBOM (Software Bill of Materials) for your project and checks every dependency against the OSV.dev vulnerability database.</p>
+    <button class="btn btn-primary" onclick="goStep(1)">Start &rarr;</button>
+  </div>
+
+  <!-- Step 1: Create project -->
+  <div class="step" id="step-1">
+    <h2>Create Your First Project</h2>
+    <p>Give your project a name and point to its directory on this machine.</p>
+    <form id="create-form" hx-post="/api/onboarding/project" hx-target="#step-1" hx-swap="innerHTML">
+      <div style="margin-bottom:1rem;">
+        <label>Project name</label>
+        <input type="text" name="name" required placeholder="my-web-app" style="width:100%;">
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label>Local path (on this server)</label>
+        <input type="text" name="local_path" required placeholder="/home/user/my-project" style="width:100%;">
+      </div>
+      <button type="submit" class="btn btn-primary">Create Project &rarr;</button>
+    </form>
+  </div>
+
+  <!-- Step 2: Scan & finish -->
+  <div class="step" id="step-2">
+    <h2>Run Your First Scan</h2>
+    <p>Your project is ready. Click below to run your first vulnerability scan.</p>
+    <a href="#" class="btn btn-primary" id="scan-btn" onclick="runScan()">Scan Now &rarr;</a>
+    <div id="scan-result" style="margin-top:1rem;"></div>
+  </div>
+</div>
+
+<script>
+var _projectId = null;
+
+function goStep(n) {
+  document.querySelectorAll('.step').forEach(function(el, i) {
+    el.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.step-dot').forEach(function(el, i) {
+    el.classList.toggle('active', i === n);
+    el.classList.toggle('done', i < n);
+  });
+}
+
+// Handle HTMX form submission for step 1
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+  if (evt.detail.target.id === 'step-1') {
+    var data = JSON.parse(evt.detail.xhr.responseText);
+    if (data.project_id) {
+      _projectId = data.project_id;
+      document.getElementById('scan-btn').href = '/api/projects/' + data.project_id + '/scan';
+      goStep(2);
+    }
+  }
+});
+
+function runScan() {
+  if (!_projectId) return;
+  var btn = document.getElementById('scan-btn');
+  btn.textContent = 'Scanning...';
+  btn.style.opacity = '0.5';
+  fetch('/api/projects/' + _projectId + '/scan', { redirect: 'follow' })
+    .then(function(r) { return r.text(); })
+    .then(function() {
+      document.getElementById('scan-result').innerHTML =
+        '<div style="color:#22c55e;">✓ Scan complete!</div>' +
+        '<form action="/onboarding/complete" method="post" style="margin-top:1rem;">' +
+        '<button type="submit" class="btn btn-primary">Go to Dashboard &rarr;</button></form>';
+    });
+}
+</script>
+{% endblock %}

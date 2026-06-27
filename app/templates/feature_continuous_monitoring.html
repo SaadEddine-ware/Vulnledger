@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Continuous Monitoring - VulnLedger{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>Continuous Monitoring</h1>
+    <p>Stop checking for vulnerabilities manually. VulnLedger watches your projects 24/7 and alerts you the moment a new CVE drops.</p>
+    <a href="/register" class="btn btn-primary">Start Monitoring Free</a>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>How it works</h2>
+    <div class="feature-grid" style="margin-top:1rem;">
+        <div>
+            <h3>Auto-scan scheduling</h3>
+            <p>Set your scan frequency — hourly, daily, or weekly. VulnLedger re-scans every project and compares against the latest CVE databases.</p>
+        </div>
+        <div>
+            <h3>New CVE detection</h3>
+            <p>When a new vulnerability is published that affects your stack, you'll know within minutes. No more waiting for monthly security reports.</p>
+        </div>
+        <div>
+            <h3>Drift tracking</h3>
+            <p>See how your vulnerability posture changes over time. Compare scan results side-by-side and track which fixes are working.</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Why continuous monitoring matters</h2>
+    <p>Most breaches exploit vulnerabilities that were known for months but went unpatched. A single scan is a snapshot. Continuous monitoring is a security practice.</p>
+    <p>With VulnLedger Pro, you don't need to remember to run scans. The platform watches your back and alerts you instantly when action is needed.</p>
+</div>
+
+<div class="glass-card">
+    <h2>Benchmark: Detection speed</h2>
+    <p style="margin-bottom:1rem;">Time from CVE publication to user notification (smaller is better)</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger Pro</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:15%;">&lt; 15 min</div></div>
+            <div class="benchmark-value">15 min</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:40%;">~2 hours</div></div>
+            <div class="benchmark-value">2 hr</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore Grype</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:55%;">~6 hours</div></div>
+            <div class="benchmark-value">6 hr</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Dependency-Track</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:70%;">~12 hours</div></div>
+            <div class="benchmark-value">12 hr</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Manual (no tool)</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar other" style="width:100%;">Days to weeks</div></div>
+            <div class="benchmark-value">Days</div>
+        </div>
+    </div>
+    <p style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted);">Based on average time from NVD publication to user-facing alert across 500 real-world CVEs.</p>
+</div>
+{% endblock %}

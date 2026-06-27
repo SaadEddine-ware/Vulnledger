@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Policies - VulnLedger{% endblock %}
+{% block content %}
+<div class="flex flex-between flex-wrap gap-1 mb-2">
+    <h1 style="margin:0;">Policy Engine</h1>
+</div>
+
+<p style="max-width:600px;">Define rules that trigger alerts or fail CI/CD builds when vulnerabilities meet your conditions.</p>
+
+<div class="glass-card mb-2">
+    <div class="card-header">Create Policy</div>
+    <form action="/api/policies" method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="name">Policy name</label>
+                <input class="form-input" type="text" id="name" name="name" placeholder="Block critical vulns" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="project_id">Project (optional)</label>
+                <select class="form-input" id="project_id" name="project_id">
+                    <option value="0">All projects</option>
+                    {% for pid, pname in projects.items() %}
+                    <option value="{{ pid }}">{{ pname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="severity">Trigger on severity</label>
+                <select class="form-input" id="severity" name="severity">
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="min_count">Minimum count</label>
+                <input class="form-input" type="number" id="min_count" name="min_count" value="1" min="1">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="action">Action</label>
+                <select class="form-input" id="action" name="action">
+                    <option value="alert">Send alert email</option>
+                    <option value="fail_build">Fail CI/CD build</option>
+                </select>
+            </div>
+            <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end;">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-primary" type="submit">Create Policy</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<h2>Policies</h2>
+{% if policies %}
+{% for p in policies %}
+<div class="glass-card mb-1">
+    <div class="flex flex-between">
+        <div>
+            <strong>{{ p.name }}</strong>
+            <span class="badge {% if p.enabled %}badge-low{% else %}badge-unknown{% endif %}">{{ 'Enabled' if p.enabled else 'Disabled' }}</span>
+            <span class="badge badge-{{ p.conditions.get('severity', 'critical') }}">{{ p.conditions.get('severity', 'critical') }}</span>
+            <span style="color:var(--text-muted);font-size:0.85rem;margin-left:0.5rem;">
+                &ge; {{ p.conditions.get('min_count', 1) }} vulns
+                &middot; {{ p.action }}
+                {% if p.project_id %} &middot; project: {{ projects.get(p.project_id, p.project_id) }}{% endif %}
+            </span>
+        </div>
+        <div class="flex gap-1">
+            <form action="/api/policies/{{ p.id }}/toggle" method="post" style="display:inline;">
+                <button class="btn btn-sm">{{ 'Disable' if p.enabled else 'Enable' }}</button>
+            </form>
+            <form action="/api/policies/{{ p.id }}/delete" method="post" style="display:inline;" onsubmit="return confirm('Delete this policy?');">
+                <button class="btn btn-sm" style="color:#d32f2f;">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="glass-card empty-state">
+    <h3>No policies yet</h3>
+    <p>Create your first policy above to automate vulnerability responses.</p>
+</div>
+{% endif %}
+{% endblock %}

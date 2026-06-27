@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Data Retention - VulnLedger{% endblock %}
+{% block content %}
+<h1>Data Retention</h1>
+<p style="color:var(--text-muted);">Configure automatic cleanup of old scan data.</p>
+
+{% if teams %}
+<div class="project-grid">
+    {% for tid, team in teams.items() %}
+    {% set cfg = configs.get(tid) %}
+    <div class="glass-card">
+        <div class="card-header"><strong>{{ team.name }}</strong></div>
+        <form action="/api/enterprise/retention" method="post">
+            <input type="hidden" name="team_id" value="{{ tid }}">
+            <div class="form-group">
+                <label class="form-label" for="scan_retention_days_{{ tid }}">Scan Retention (days)</label>
+                <input class="form-input" type="number" id="scan_retention_days_{{ tid }}" name="scan_retention_days"
+                       value="{{ cfg.scan_retention_days if cfg else 90 }}" min="0" max="365">
+                <small style="color:var(--text-muted);">Scans older than this will be deleted. 0 = keep forever.</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="vuln_retention_days_{{ tid }}">Vulnerability Retention (days)</label>
+                <input class="form-input" type="number" id="vuln_retention_days_{{ tid }}" name="vuln_retention_days"
+                       value="{{ cfg.vuln_retention_days if cfg else 180 }}" min="0" max="730">
+                <small style="color:var(--text-muted);">Vulnerabilities older than this will be deleted. 0 = keep forever.</small>
+            </div>
+            <button class="btn btn-primary" type="submit">Save</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state">
+    <h3>No teams available</h3>
+    <p>You need to be a team admin to configure data retention policies.</p>
+</div>
+{% endif %}
+{% endblock %}

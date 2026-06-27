@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}VEX Management - VulnLedger{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>VEX Management</h1>
+    <p>Vulnerability Exploitability eXchange (VEX) — the standard for communicating which vulnerabilities actually matter to your organization.</p>
+    <a href="/register" class="btn btn-primary">Start Free</a>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Why VEX matters</h2>
+    <p>Not every CVE is exploitable in your specific environment. VEX lets you document and communicate which vulnerabilities you've analyzed and why they do or don't apply.</p>
+    <p>Auditors are increasingly requiring VEX documents as part of compliance evidence. Without VEX, you're forced to report every CVE as a risk — including false positives.</p>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>VEX workflow</h2>
+    <div class="feature-grid" style="margin-top:1rem;">
+        <div>
+            <h3>Triaging</h3>
+            <p>Review each vulnerability and classify it: not affected, affected, fixed, or under investigation.</p>
+        </div>
+        <div>
+            <h3>Justification</h3>
+            <p>Add detailed notes explaining your decision. Reference configuration, code paths, or compensating controls.</p>
+        </div>
+        <div>
+            <h3>Export</h3>
+            <p>Generate standard VEX documents in CSAF format. Share them with auditors, customers, and regulators.</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <h2>Benchmark: VEX generation</h2>
+    <p style="margin-bottom:1rem;">Time to triage and generate VEX for a typical project (smaller is better)</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger Team</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:15%;">&lt; 30 minutes</div></div>
+            <div class="benchmark-value">30m</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:35%;">~2 hours</div></div>
+            <div class="benchmark-value">2h</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Manual (spreadsheets)</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:100%;">Days to weeks</div></div>
+            <div class="benchmark-value">Days</div>
+        </div>
+    </div>
+    <p style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted);">Based on a 50-vulnerability project. Time includes triage, documentation, and document generation.</p>
+</div>
+{% endblock %}

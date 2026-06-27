@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} - VulnLedger{% endblock %}
+{% block content %}
+<div class="flex flex-between flex-wrap gap-1 mb-2">
+    <h1 style="margin:0;">{{ project.name }}</h1>
+    <div class="flex gap-1">
+        <a href="/api/projects/{{ project.id }}/scan" class="btn btn-primary">Run Scan</a>
+        {% if latest_scan and latest_scan.sbom_json %}
+        <a href="/api/projects/{{ project.id }}/sbom" class="btn">Download SBOM</a>
+        {% endif %}
+        <a href="/api/projects/{{ project.id }}/export" class="btn">Export CSV</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ scans|length }}</div>
+        <div class="stat-label">Total Scans</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color:#d32f2f;">{{ latest_scan.vuln_critical if latest_scan else 0 }}</div>
+        <div class="stat-label">Critical</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color:#f57c00;">{{ latest_scan.vuln_high if latest_scan else 0 }}</div>
+        <div class="stat-label">High</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color:#fbc02d;">{{ latest_scan.vuln_medium if latest_scan else 0 }}</div>
+        <div class="stat-label">Medium</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color:#388e3c;">{{ latest_scan.vuln_low if latest_scan else 0 }}</div>
+        <div class="stat-label">Low</div>
+    </div>
+</div>
+
+<div class="glass-card mb-2">
+    <div class="card-header">Project Settings</div>
+    {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+    {% if project.repo_url %}<p><small>Repo: <a href="{{ project.repo_url }}" target="_blank">{{ project.repo_url }}</a></small></p>{% endif %}
+    <form action="/api/projects/{{ project.id }}/set-path" method="post" style="margin-top:0.8rem;">
+        <div class="form-group">
+            <label class="form-label" for="local_path">Local Path (for scanning)</label>
+            <div class="flex gap-1">
+                <input class="form-input" type="text" id="local_path" name="local_path" value="{{ project.local_path or '' }}" placeholder="/home/saad/projects/my-app" style="flex:1;">
+                <button class="btn btn-sm" type="submit">Save</button>
+            </div>
+        </div>
+    </form>
+
+    <hr>
+    <div class="flex gap-1" style="margin-top:0.8rem;">
+        <form action="/api/projects/{{ project.id }}/delete" method="post" onsubmit="return confirm('Delete this project and all its scans? This cannot be undone.');">
+            <button class="btn btn-sm" style="background:var(--danger);color:#fff;">Delete Project</button>
+        </form>
+    </div>
+
+    {% if user.tier == "pro" %}
+    <hr>
+    <div class="card-header">Continuous Monitoring</div>
+    <p style="font-size:0.85rem;">Automatically re-scan this project on a schedule. New CVEs are detected within minutes, not days.</p>
+    <form action="/api/projects/{{ project.id }}/schedule" method="post" style="margin-top:0.8rem;">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="interval">Scan interval</label>
+                <select class="form-input" id="interval" name="interval">
+                    <option value="daily" {% if schedule and schedule.interval == 'daily' %}selected{% endif %}>Daily</option>
+                    <option value="weekly" {% if schedule and schedule.interval == 'weekly' %}selected{% endif %}>Weekly</option>
+                    <option value="monthly" {% if schedule and schedule.interval == 'monthly' %}selected{% endif %}>Monthly</option>
+                </select>
+            </div>
+            <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end;">
+                <label class="form-label">&nbsp;</label>
+                <div class="flex gap-1">
+                    <button class="btn btn-sm btn-primary" type="submit" name="enabled" value="1">
+                        {% if schedule and schedule.enabled %}Update Schedule{% else %}Enable Monitoring{% endif %}
+                    </button>
+                    {% if schedule and schedule.enabled %}
+                    <button class="btn btn-sm" type="submit" name="enabled" value="0">Disable</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% if schedule and schedule.enabled %}
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.5rem;">
+            <span class="icon-inline completed"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            Monitoring is active &middot; Next scan: {{ schedule.next_run_at.strftime('%Y-%m-%d %H:%M') if schedule.next_run_at else 'soon' }}
+        </p>
+        {% endif %}
+    </form>
+    {% endif %}
+</div>
+
+<h2>Vulnerabilities</h2>
+<form method="get" action="/projects/{{ project.id }}" class="mb-1">
+    <div class="flex gap-1">
+        <input class="form-input" type="text" name="search" placeholder="Search CVE or package..."
+               value="{{ request.query_params.get('search', '') }}"
+               hx-get="/api/projects/{{ project.id }}/vulns"
+               hx-trigger="keyup changed delay:500ms"
+               hx-target="#vuln-table" style="flex:1;">
+        <button class="btn btn-sm" type="submit">Search</button>
+    </div>
+</form>
+
+<div class="filter-pills">
+    <a href="?severity=critical" class="filter-pill">Critical</a>
+    <a href="?severity=high" class="filter-pill">High</a>
+    <a href="?severity=medium" class="filter-pill">Medium</a>
+    <a href="?severity=low" class="filter-pill">Low</a>
+    <a href="/projects/{{ project.id }}" class="filter-pill">All</a>
+</div>
+
+<div id="vuln-table">
+{% if vulns %}
+<div class="glass-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>CVE ID</th>
+                <th>Severity</th>
+                <th>Package</th>
+                <th>Installed</th>
+                <th>Fixed In</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vuln in vulns %}
+            <tr>
+                <td>{% if vuln.url %}<a href="{{ vuln.url }}" target="_blank">{{ vuln.cve_id }}</a>{% else %}{{ vuln.cve_id }}{% endif %}</td>
+                <td><span class="badge badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span></td>
+                <td><code>{{ vuln.package_name }}</code></td>
+                <td>{{ vuln.installed_version }}</td>
+                <td>{% if vuln.fixed_version and vuln.fixed_version != "unfixed" %}<span style="color:green;">{{ vuln.fixed_version }}</span>{% else %}<span style="color:#888;">No fix</span>{% endif %}</td>
+                <td>{% if vuln.description %}<small>{{ vuln.description[:100] }}{% if vuln.description|length > 100 %}...{% endif %}</small>{% else %}<small style="color:#888;">N/A</small>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p><em>No vulnerabilities found in the latest scan.</em></p>
+{% endif %}
+</div>
+
+<h2 class="mt-2">SBOM Preview</h2>
+<details class="glass-card mb-2">
+    <summary>View SBOM JSON</summary>
+    {% if latest_scan and latest_scan.sbom_json %}
+        <pre>{{ latest_scan.sbom_json | tojson(indent=2) }}</pre>
+    {% else %}
+        <p>No SBOM data available.</p>
+    {% endif %}
+</details>
+
+<h2>Scan History</h2>
+{% if scans %}
+<div class="glass-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Components</th>
+                <th>Critical</th>
+                <th>High</th>
+                <th>Medium</th>
+                <th>Low</th>
+                <th>SBOM</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in scans %}
+            <tr>
+                <td>{{ scan.created_at.strftime('%Y-%m-%d %H:%M') if scan.created_at else 'N/A' }}</td>
+                <td>
+                    {% if scan.status == "completed" %}
+                        <span class="icon-inline completed"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Completed
+                    {% elif scan.status == "failed" %}
+                        <span class="icon-inline failed"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Failed
+                        {% if scan.error_message %}<small title="{{ scan.error_message }}">(?)</small>{% endif %}
+                    {% elif scan.status == "running" %}
+                        <span class="icon-inline running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span> Running...
+                    {% else %}
+                        {{ scan.status }}
+                    {% endif %}
+                </td>
+                <td>{{ scan.component_count }}</td>
+                <td>{{ scan.vuln_critical }}</td>
+                <td>{{ scan.vuln_high }}</td>
+                <td>{{ scan.vuln_medium }}</td>
+                <td>{{ scan.vuln_low }}</td>
+                <td>{% if scan.sbom_json %}<a href="/api/projects/{{ project.id }}/sbom?scan_id={{ scan.id }}">Download</a>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p><em>No scans yet. Click "Run Scan" to start.</em></p>
+{% endif %}
+{% endblock %}

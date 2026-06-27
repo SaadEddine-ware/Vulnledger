@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - VulnLedger{% endblock %}
+{% block content %}
+<div class="flex flex-between flex-wrap gap-1 mb-2">
+    <h1 style="margin:0;">Dashboard</h1>
+    <div class="flex gap-1">
+        <a href="/pricing" class="btn btn-sm {% if user.tier == 'free' %}btn-primary{% endif %}">{{ user.tier|capitalize }}</a>
+    </div>
+</div>
+
+{% if user.tier == "pro" %}
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_projects }}</div>
+        <div class="stat-label">Projects</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_scans }}</div>
+        <div class="stat-label">Scans</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_vulns }}</div>
+        <div class="stat-label">Total Vulns</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color:#d32f2f;">{{ stats.critical }}</div>
+        <div class="stat-label">Critical</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color:#f57c00;">{{ stats.high }}</div>
+        <div class="stat-label">High</div>
+    </div>
+</div>
+
+<div class="project-grid mb-2">
+    <div class="glass-card">
+        <div class="card-header">Vulnerability Breakdown</div>
+        <div class="chart-breakdown">
+            {% set max_vuln = [stats.critical, stats.high, stats.medium, stats.low]|max %}
+            {% set max_vuln = max_vuln if max_vuln > 0 else 1 %}
+            <div class="chart-row">
+                <span class="chart-label">Critical</span>
+                <div class="chart-track">
+                    <div class="chart-bar chart-critical" style="width:{{ (stats.critical / max_vuln * 100)|round }}%;">{{ stats.critical }}</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">High</span>
+                <div class="chart-track">
+                    <div class="chart-bar chart-high" style="width:{{ (stats.high / max_vuln * 100)|round }}%;">{{ stats.high }}</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">Medium</span>
+                <div class="chart-track">
+                    <div class="chart-bar chart-medium" style="width:{{ (stats.medium / max_vuln * 100)|round }}%;">{{ stats.medium }}</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">Low</span>
+                <div class="chart-track">
+                    <div class="chart-bar chart-low" style="width:{{ (stats.low / max_vuln * 100)|round }}%;">{{ stats.low }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">Vulnerability Trend (30 days)</div>
+        {% if trend %}
+        <div class="chart-trend">
+            {% set mt = max_trend if max_trend > 0 else 1 %}
+            <div class="trend-bars">
+                {% for t in trend %}
+                {% set day_total = t.critical + t.high + t.medium + t.low %}
+                {% set pct = (day_total / mt * 100)|round %}
+                <div class="trend-col" title="{{ t.date }}: {{ day_total }} vulns">
+                    <div class="trend-bar-wrap" style="height:80px;">
+                        <div class="trend-stack" style="height:{{ pct }}%;">
+                            {% if t.critical > 0 %}<div class="trend-seg trend-critical" style="height:{{ (t.critical / day_total * 100)|round }}%;"></div>{% endif %}
+                            {% if t.high > 0 %}<div class="trend-seg trend-high" style="height:{{ (t.high / day_total * 100)|round }}%;"></div>{% endif %}
+                            {% if t.medium > 0 %}<div class="trend-seg trend-medium" style="height:{{ (t.medium / day_total * 100)|round }}%;"></div>{% endif %}
+                            {% if t.low > 0 %}<div class="trend-seg trend-low" style="height:{{ (t.low / day_total * 100)|round }}%;"></div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="trend-label">{{ t.date[-5:] }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);text-align:center;padding:1rem 0;">Run some scans to see trends</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="glass-card mb-2">
+    <div class="card-header">Add New Project</div>
+    {% if error %}<p style="color:var(--text-muted);">{{ error }}</p>{% endif %}
+    <form action="/api/projects" method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="name">Project Name</label>
+                <input class="form-input" type="text" id="name" name="name" placeholder="my-web-app" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="local_path">Local Path (for scanning)</label>
+                <input class="form-input" type="text" id="local_path" name="local_path" placeholder="/home/saad/projects/my-app">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="repo_url">Repository URL (optional)</label>
+            <input class="form-input" type="url" id="repo_url" name="repo_url" placeholder="https://github.com/user/repo">
+        </div>
+            <div class="form-group">
+                <label class="form-label" for="description">Description (optional)</label>
+                <input class="form-input" type="text" id="description" name="description" placeholder="My awesome web application">
+            </div>
+            {% if teams %}
+            <div class="form-group">
+                <label class="form-label" for="team_id">Team (optional)</label>
+                <select class="form-input" id="team_id" name="team_id">
+                    <option value="0">Personal project</option>
+                    {% for tm in teams %}
+                    <option value="{{ tm.team_id }}">{{ team_names.get(tm.team_id, 'Team') }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">Add Project</button>
+    </form>
+</div>
+
+<h2>Projects</h2>
+{% if project_data %}
+<div class="project-grid">
+    {% for item in project_data %}
+    {% set s = item.latest_scan %}
+    {% set health = "green" if not s or (s.vuln_critical == 0 and s.vuln_high == 0) else "yellow" if s.vuln_critical == 0 else "red" %}
+    <div class="glass-card" style="border-left: 3px solid {% if health == 'red' %}#d32f2f{% elif health == 'yellow' %}#f57c00{% else %}#388e3c{% endif %};">
+        <div class="card-header flex flex-between">
+            <a href="/projects/{{ item.project.id }}"><strong>{{ item.project.name }}</strong></a>
+            <span>
+                {% if item.project.team_id and team_names.get(item.project.team_id) %}
+                <span class="badge" style="background:rgba(99,102,241,0.3);color:#818cf8;">{{ team_names[item.project.team_id] }}</span>
+                {% endif %}
+                {% if s %}<span class="badge badge-{{ health }}">{{ s.created_at.strftime('%m/%d') }}</span>{% endif %}
+            </span>
+        </div>
+        {% if item.project.description %}<p>{{ item.project.description }}</p>{% endif %}
+        {% if s %}
+            <p><small>Components: {{ s.component_count }} &middot; Last scan: {{ s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else 'N/A' }}</small></p>
+            <p>
+                {% if s.vuln_critical > 0 %}<span class="badge badge-critical">{{ s.vuln_critical }} critical</span>{% endif %}
+                {% if s.vuln_high > 0 %}<span class="badge badge-high">{{ s.vuln_high }} high</span>{% endif %}
+                {% if s.vuln_medium > 0 %}<span class="badge badge-medium">{{ s.vuln_medium }} medium</span>{% endif %}
+                {% if s.vuln_low > 0 %}<span class="badge badge-low">{{ s.vuln_low }} low</span>{% endif %}
+                {% if s.vuln_critical == 0 and s.vuln_high == 0 and s.vuln_medium == 0 and s.vuln_low == 0 %}
+                <span class="badge badge-low">0 vulns</span>
+                {% endif %}
+            </p>
+        {% else %}
+            <p><em>Not scanned yet</em></p>
+            <a href="/api/projects/{{ item.project.id }}/scan" class="btn btn-sm">Run Scan</a>
+        {% endif %}
+        <div class="card-footer flex flex-between">
+            <small>Created: {{ item.project.created_at.strftime('%Y-%m-%d') if item.project.created_at else 'N/A' }}</small>
+            {% if s and s.status == "completed" and (s.total_vulnerabilities or 0) > 0 %}
+            <small><a href="/projects/{{ item.project.id }}">View vulns &rarr;</a></small>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state">
+    <h3>No projects yet</h3>
+    <p>Add your first project above to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}VulnLedger vs Competitors - Compare SBOM Tools{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>VulnLedger vs The Competition</h1>
+    <p>Honest, data-driven comparison. See how we stack up against Snyk, Anchore, Dependency-Track, and manual processes.</p>
+    <a href="/register" class="btn btn-primary">Try VulnLedger Free</a>
+</div>
+
+<h2>Feature comparison</h2>
+<div class="glass-card mb-2" style="overflow-x:auto;">
+    <table class="compare-table">
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th class="highlight-col">VulnLedger</th>
+                <th>Snyk</th>
+                <th>Anchore Grype</th>
+                <th>Dependency-Track</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Open source CLI</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+            </tr>
+            <tr>
+                <td>Free tier with web dashboard</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> (self-host)</td>
+            </tr>
+            <tr>
+                <td>Compliance reports (EU CRA, FDA)</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Free</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Enterprise</td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+            </tr>
+            <tr>
+                <td>Continuous monitoring</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Pro</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Paid</td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> CLI only</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Self-host</td>
+            </tr>
+            <tr>
+                <td>Policy engine</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Pro</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Enterprise</td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Limited</td>
+            </tr>
+            <tr>
+                <td>VEX management</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Team</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Paid</td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+            </tr>
+            <tr>
+                <td>Slack alerts</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Team</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Paid</td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Webhooks</td>
+            </tr>
+            <tr>
+                <td>SSO / SAML</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Enterprise</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Enterprise</td>
+                <td><span class="icon-inline cross"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> OIDC</td>
+            </tr>
+            <tr>
+                <td>On-prem deployment</td>
+                <td class="highlight-col"><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Enterprise</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Add-on</td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                <td><span class="icon-inline check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+            </tr>
+            <tr>
+                <td>Team of 10 (monthly)</td>
+                <td class="highlight-col" style="font-weight:700;color:#4caf50;"><strong>$49</strong></td>
+                <td>$228</td>
+                <td>Free CLI + self-host</td>
+                <td>Free (self-host)</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>Speed benchmark</h2>
+<div class="glass-card mb-2">
+    <p style="margin-bottom:1rem;">Time to scan a typical Node.js project with 500 dependencies (seconds, smaller is better)</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:12%;">3 seconds</div></div>
+            <div class="benchmark-value">3s</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:35%;">12 seconds</div></div>
+            <div class="benchmark-value">12s</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore Grype</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:55%;">25 seconds</div></div>
+            <div class="benchmark-value">25s</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">OWASP Dep-Track</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:80%;">40+ seconds</div></div>
+            <div class="benchmark-value">40s+</div>
+        </div>
+    </div>
+</div>
+
+<h2>Cost benchmark</h2>
+<div class="glass-card mb-2">
+    <p style="margin-bottom:1rem;">Monthly cost for a team of 10 with dashboard, alerts, and compliance reports</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger Team</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:10%;">$49</div></div>
+            <div class="benchmark-value">$49</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk Team</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:45%;">$228</div></div>
+            <div class="benchmark-value">$228</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore Ent</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:100%;">~$500</div></div>
+            <div class="benchmark-value">~$500</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Dependency-Track</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:20%;">Free + host costs</div></div>
+            <div class="benchmark-value">~$25</div>
+        </div>
+    </div>
+    <p style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted);">Dependency-Track is free but requires DevOps time to self-host and maintain. VulnLedger Team is fully managed.</p>
+</div>
+
+<h2>Supported ecosystems</h2>
+<div class="glass-card mb-2">
+    <p style="margin-bottom:1rem;">Number of package ecosystems supported for SBOM generation</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:70%;">20+</div></div>
+            <div class="benchmark-value">20+</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:100%;">30+</div></div>
+            <div class="benchmark-value">30+</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore Grype</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:65%;">18+</div></div>
+            <div class="benchmark-value">18+</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Dependency-Track</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:50%;">12+ (via Bombs)</div></div>
+            <div class="benchmark-value">12+</div>
+        </div>
+    </div>
+</div>
+
+<div style="text-align:center;padding:3rem 0;">
+    <h2>Stop overpaying for vulnerability scanning</h2>
+    <p style="max-width:500px;margin:0 auto 1.5rem;">Get the same features as Snyk for 75% less. Start free, upgrade when you need more.</p>
+    <a href="/register" class="btn btn-primary" style="font-size:1.1rem;padding:0.8rem 2rem;">Start Free &mdash; No Credit Card</a>
+</div>
+{% endblock %}

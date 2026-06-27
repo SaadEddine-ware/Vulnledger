@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Compliance Reports - VulnLedger{% endblock %}
+{% block content %}
+<h1>Compliance Reports</h1>
+<p style="color:var(--text-muted);">Generate vulnerability summary reports for compliance frameworks.</p>
+
+{% if error %}
+<div class="glass-card empty-state">
+    <p>{{ error }}</p>
+    <a href="/teams/create" class="btn btn-primary">Create Team</a>
+</div>
+{% else %}
+<div class="project-grid">
+    {% for tid, team in teams.items() %}
+    <div class="glass-card">
+        <div class="card-header"><strong>{{ team.name }}</strong></div>
+        <p>Generate a compliance report for this team's projects.</p>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            {% for key, label in frameworks.items() %}
+            <a href="/enterprise/compliance/report/{{ tid }}?framework={{ key }}" class="btn btn-sm" style="text-align:left;">
+                {{ label }} Report &rarr;
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

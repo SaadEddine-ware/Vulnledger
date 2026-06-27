@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}CI/CD Integration - VulnLedger{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>CI/CD Integration</h1>
+    <p>Plug VulnLedger into your existing pipeline in minutes. GitHub Actions, GitLab CI, Jenkins — we support them all.</p>
+    <a href="/register" class="btn btn-primary">Start Free</a>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Integrations</h2>
+    <div class="feature-grid" style="margin-top:1rem;">
+        <div>
+            <h3>GitHub Actions</h3>
+            <p>Drop-in action. Scans every push and PR. Fails the workflow if critical vulnerabilities are found.</p>
+        </div>
+        <div>
+            <h3>GitLab CI</h3>
+            <p>Native CI/CD template. Works with merge request pipelines. Security gates in your MRs.</p>
+        </div>
+        <div>
+            <h3>Jenkins</h3>
+            <p>Jenkins plugin available. Pipeline-compatible. Publish results to your dashboard.</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>One-click setup</h2>
+    <p>No complex YAML configuration. No API keys to manage. Connect your repo, choose your rules, and VulnLedger handles the rest.</p>
+    <p>Each CI/CD integration reports results back to your VulnLedger dashboard, so you have a single source of truth for vulnerability data.</p>
+</div>
+
+<div class="glass-card">
+    <h2>Benchmark: CI/CD integration</h2>
+    <p style="margin-bottom:1rem;">Time to add SBOM scanning to an existing pipeline (smaller is better)</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:10%;">&lt; 5 minutes</div></div>
+            <div class="benchmark-value">5m</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:30%;">~15-30 minutes</div></div>
+            <div class="benchmark-value">30m</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore Grype</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:45%;">~1-2 hours (self-host)</div></div>
+            <div class="benchmark-value">2h</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Dependency-Track</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:70%;">~4-8 hours (deploy + config)</div></div>
+            <div class="benchmark-value">8h</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

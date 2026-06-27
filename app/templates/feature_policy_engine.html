@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Policy Engine - VulnLedger{% endblock %}
+{% block content %}
+<div class="feature-hero">
+    <h1>Policy Engine</h1>
+    <p>Define automated rules that enforce your security standards. Fail builds, block deployments, and generate compliance evidence automatically.</p>
+    <a href="/register" class="btn btn-primary">Start Free</a>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Policy examples</h2>
+    <div class="feature-grid" style="margin-top:1rem;">
+        <div>
+            <h3>Fail on critical vulns</h3>
+            <p>Block any CI/CD pipeline that introduces critical or high-severity vulnerabilities with no known fix.</p>
+        </div>
+        <div>
+            <h3>License compliance</h3>
+            <p>Enforce license policies. Block dependencies with GPL if your project is MIT-licensed.</p>
+        </div>
+        <div>
+            <h3>SLA enforcement</h3>
+            <p>Escalate if critical vulnerabilities remain unpatched beyond your defined SLA window.</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-2">
+    <h2>Policy in action</h2>
+    <p>Rules are evaluated in real-time during every scan. Results appear in CI/CD logs, dashboard notifications, and email alerts.</p>
+    <ul style="list-style:disc;padding-left:1.5rem;color:var(--text-secondary);">
+        <li>Write rules in simple YAML — no programming required</li>
+        <li>Test policies against historical scan data before enabling</li>
+        <li>Per-project or org-wide policy inheritance</li>
+        <li>Override policies for specific packages (with audit trail)</li>
+    </ul>
+</div>
+
+<div class="glass-card">
+    <h2>Benchmark: Policy enforcement</h2>
+    <p style="margin-bottom:1rem;">Tools with built-in policy engine</p>
+    <div class="benchmark-group">
+        <div class="benchmark-row">
+            <div class="benchmark-label">VulnLedger Pro</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:100%;">Built-in</div></div>
+            <div class="benchmark-value">Yes</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Snyk</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:100%;">Enterprise only</div></div>
+            <div class="benchmark-value">Paid</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Anchore Grype</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:100%;">External tool needed</div></div>
+            <div class="benchmark-value">No</div>
+        </div>
+        <div class="benchmark-row">
+            <div class="benchmark-label">Dependabot</div>
+            <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:100%;">Security updates only</div></div>
+            <div class="benchmark-value">Limited</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

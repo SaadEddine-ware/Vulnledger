@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Profile - VulnLedger{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+<div class="glass-card" style="max-width:600px;">
+    <div class="card-header">Account Details</div>
+    <p><strong>Name:</strong> {{ user.full_name or 'Not set' }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Tier:</strong> <span class="badge badge-{{ 'critical' if user.tier == 'free' else 'low' }}">{{ user.tier }}</span></p>
+    <p><strong>Member since:</strong> {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</p>
+    {% if user.tier == 'free' %}
+    <a href="/pricing" class="btn btn-primary mt-1">Upgrade Plan</a>
+    {% endif %}
+</div>
+{% endblock %}

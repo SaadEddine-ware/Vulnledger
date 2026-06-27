@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Pricing - VulnLedger{% endblock %}
+{% block content %}
+<style>
+.billing-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+}
+.billing-toggle .toggle-track {
+    width: 48px;
+    height: 26px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 13px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.billing-toggle .toggle-track.active {
+    background: #6366f1;
+}
+.billing-toggle .toggle-knob {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: left 0.2s;
+}
+.billing-toggle .toggle-track.active .toggle-knob {
+    left: 25px;
+}
+.billing-toggle .save-badge {
+    background: #22c55e;
+    color: #000;
+    font-size: 0.75rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+.price-annual { display: none; }
+.pricing-grid.show-annual .price-monthly { display: none; }
+.pricing-grid.show-annual .price-annual { display: block; }
+</style>
+
+<h1 style="text-align:center;">Simple, transparent pricing</h1>
+<p style="text-align:center;max-width:500px;margin:0 auto 2rem;">Start free, upgrade when you need more. <a href="/compare">Compare plans &rarr;</a></p>
+
+<div class="billing-toggle">
+    <span id="label-monthly">Monthly</span>
+    <div class="toggle-track active" id="billing-switch" onclick="toggleBilling()">
+        <div class="toggle-knob"></div>
+    </div>
+    <span id="label-annual">Annual <span class="save-badge">Save 17%</span></span>
+</div>
+
+<div class="pricing-grid" id="pricing-grid">
+    <div class="pricing-card">
+        <h4>Free</h4>
+        <div class="price">$0</div>
+        <div class="price-label">Forever free</div>
+        <ul class="features">
+            <li>Open source CLI</li>
+            <li>3 projects</li>
+            <li>5 scans/day</li>
+            <li>SBOM generation</li>
+            <li>Vulnerability scanning</li>
+            <li>Community support</li>
+        </ul>
+        <a href="/register" class="btn btn-primary">Get Started</a>
+    </div>
+    <div class="pricing-card highlight">
+        <h4>Pro</h4>
+        <div class="price price-monthly">$19</div>
+        <div class="price price-annual">$190</div>
+        <div class="price-label price-monthly">/month</div>
+        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:#22c55e;">($15.83/mo)</span></div>
+        <ul class="features">
+            <li>Everything in Free</li>
+            <li>Unlimited projects</li>
+            <li>Unlimited scans</li>
+            <li><a href="/features/continuous-monitoring">Continuous monitoring</a></li>
+            <li><a href="/features/dashboard-analytics">Dashboard &amp; analytics</a></li>
+            <li><a href="/features/alerts-notifications">Email alerts</a></li>
+            <li><a href="/features/ci-cd-integration">CI/CD integration</a></li>
+            <li><a href="/features/policy-engine">Policy engine</a></li>
+            <li>SBOM download</li>
+            <li>CSV export</li>
+            <li>Priority support</li>
+        </ul>
+        {% if user %}
+            <a href="/api/create-checkout/pro?billing=monthly" class="btn btn-primary" id="pro-btn">Upgrade Monthly</a>
+        {% else %}
+            <a href="/register" class="btn btn-primary">Get Started</a>
+        {% endif %}
+    </div>
+    <div class="pricing-card">
+        <h4>Team</h4>
+        <div class="price price-monthly">$29</div>
+        <div class="price price-annual">$290</div>
+        <div class="price-label price-monthly">/month</div>
+        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:#22c55e;">($24.17/mo)</span></div>
+        <ul class="features">
+            <li>Everything in Pro</li>
+            <li>20 team members</li>
+            <li><a href="/features/team-collaboration">Shared dashboards</a></li>
+            <li><a href="/features/alerts-notifications">Slack alerts</a></li>
+            <li>Full audit log</li>
+            <li>Role-based access</li>
+        </ul>
+        {% if user %}
+            <a href="/api/create-checkout/team?billing=monthly" class="btn btn-primary" id="team-btn">Upgrade Monthly</a>
+        {% else %}
+            <a href="/register" class="btn btn-primary">Get Started</a>
+        {% endif %}
+    </div>
+    <div class="pricing-card">
+        <h4>Enterprise</h4>
+        <div class="price price-monthly">$99</div>
+        <div class="price price-annual">$990</div>
+        <div class="price-label price-monthly">/month</div>
+        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:#22c55e;">($82.50/mo)</span></div>
+        <ul class="features">
+            <li>Everything in Team</li>
+            <li>Unlimited members</li>
+            <li>Compliance reports</li>
+            <li>Custom RBAC roles</li>
+            <li>API keys</li>
+            <li>Data retention policies</li>
+        </ul>
+        {% if user %}
+            <a href="/api/create-checkout/enterprise?billing=monthly" class="btn btn-primary" id="ent-btn">Upgrade Monthly</a>
+        {% else %}
+            <a href="/register" class="btn btn-primary">Get Started</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+var _annual = false;
+function toggleBilling() {
+    _annual = !_annual;
+    var grid = document.getElementById('pricing-grid');
+    var sw = document.getElementById('billing-switch');
+    if (_annual) {
+        grid.classList.add('show-annual');
+        sw.classList.add('active');
+        updateButtons('annual');
+    } else {
+        grid.classList.remove('show-annual');
+        sw.classList.remove('active');
+        updateButtons('monthly');
+    }
+}
+function updateButtons(b) {
+    var tiers = ['pro', 'team', 'enterprise'];
+    tiers.forEach(function(t) {
+        var el = document.getElementById(t + '-btn');
+        if (el) el.href = '/api/create-checkout/' + t + '?billing=' + b;
+    });
+}
+</script>
+
+<div style="text-align:center;padding:3rem 0;">
+    <h2>Not sure which plan?</h2>
+    <p>Compare features side-by-side with Snyk, Anchore, and others.</p>
+    <a href="/compare" class="btn btn-primary">See Comparison &rarr;</a>
+</div>
+{% endblock %}

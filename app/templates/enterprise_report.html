@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Compliance Report - {{ team.name }} - VulnLedger{% endblock %}
+{% block content %}
+<div class="mb-2"><a href="/enterprise/compliance">&larr; Back to Compliance</a></div>
+
+<div class="glass-card mb-2" style="text-align:center;">
+    <h1 style="margin:0;">{{ framework }} Compliance Report</h1>
+    <p style="color:var(--text-muted);margin:0;">{{ team.name }} &middot; Generated {{ report_date }}</p>
+</div>
+
+<div class="stat-grid mb-2">
+    <div class="stat-card"><div class="stat-number">{{ projects|length }}</div><div class="stat-label">Projects Scanned</div></div>
+    <div class="stat-card"><div class="stat-number">{{ total_vulns }}</div><div class="stat-label">Total Vulnerabilities</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:#d32f2f;">{{ total_critical }}</div><div class="stat-label">Critical</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:#f57c00;">{{ total_high }}</div><div class="stat-label">High</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:#fdd835;">{{ total_medium }}</div><div class="stat-label">Medium</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:#81c784;">{{ total_low }}</div><div class="stat-label">Low</div></div>
+</div>
+
+<div class="project-grid mb-2">
+    <div class="glass-card">
+        <div class="card-header">Project Summary</div>
+        <table class="vuln-table">
+            <thead><tr><th>Project</th><th>Scans</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr></thead>
+            <tbody>
+                {% for proj in projects %}
+                {% set p_scans = scans|selectattr('project_id', 'equalto', proj.id)|list %}
+                <tr>
+                    <td>{{ proj.name }}</td>
+                    <td>{{ p_scans|length }}</td>
+                    <td style="color:#d32f2f;">{{ p_scans|sum(attribute='vuln_critical') }}</td>
+                    <td style="color:#f57c00;">{{ p_scans|sum(attribute='vuln_high') }}</td>
+                    <td style="color:#fdd835;">{{ p_scans|sum(attribute='vuln_medium') }}</td>
+                    <td style="color:#81c784;">{{ p_scans|sum(attribute='vuln_low') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">Team Members</div>
+        <table class="vuln-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+            <tbody>
+                {% for tm, u in members %}
+                <tr>
+                    <td>{{ u.full_name or "—" }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge">{{ tm.role }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if top_vulns %}
+<div class="glass-card">
+    <div class="card-header">Top Vulnerabilities (20 most severe)</div>
+    <table class="vuln-table">
+        <thead><tr><th>CVE</th><th>Severity</th><th>Package</th><th>Version</th></tr></thead>
+        <tbody>
+            {% for v in top_vulns %}
+            <tr>
+                <td>{% if v.url %}<a href="{{ v.url }}">{{ v.cve_id }}</a>{% else %}{{ v.cve_id }}{% endif %}</td>
+                <td><span class="badge badge-{{ 'critical' if v.severity == 'critical' else 'high' if v.severity == 'high' else 'medium' if v.severity == 'medium' else 'low' }}">{{ v.severity }}</span></td>
+                <td>{{ v.package_name }}</td>
+                <td>{{ v.installed_version or "—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div style="text-align:center;margin-top:1rem;">
+    <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "vulnledger"
+version = "0.2.0"
+description = "Generate SBOMs and scan dependencies for vulnerabilities in one command"
+description = "Generate SBOMs and scan dependencies for vulnerabilities in one command"
+requires-python = ">=3.10"
+license = {text = "AGPL-3.0"}
+authors = [{name = "VulnLedger"}]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "click>=8.0",
+    "httpx>=0.24",
+    "rich>=13",
+]
+
+[project.urls]
+Homepage = "https://github.com/AKUMA-creator-ng/Vulnledger"
+Source = "https://github.com/AKUMA-creator-ng/Vulnledger"
+
+[project.scripts]
+vulnledger = "cli.main:cli"
+
+[tool.setuptools.packages.find]
+include = ["cli*"]

@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.DS_Store
+*.egg-info/
+dist/
+build/
+*.pyo
+.pytest_cache/
+.tox/
+.mypy_cache/
+.ruff_cache/
+stripe_APIs-keys

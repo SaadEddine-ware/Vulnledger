@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from rich.console import Console
 from rich.table import Table
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
-from rich.panel import Panel
+
 from rich import box
 from rich.text import Text
 
@@ -148,15 +148,6 @@ def show_summary_table(summary: dict):
     console.print(table)
 
 
-def show_upsell():
-    console.print()
-    console.print(Panel.fit(
-        "[bold]Want team features & compliance PDFs?[/]\n"
-        "[cyan]\u2192 https://vulnledger.dev/pricing[/]  [dim]from $19/mo[/]",
-        border_style="dim",
-    ))
-
-
 def scan_project_and_report(target_path: str, sbom_only: bool = False):
     target_path = str(Path(target_path).resolve())
     if not os.path.exists(target_path):
@@ -221,7 +212,6 @@ def scan_project_and_report(target_path: str, sbom_only: bool = False):
         else:
             console.print(f"\n[green]\u2713 No vulnerabilities found[/] in {checked} packages checked")
 
-        show_upsell()
     else:
         console.print(f"\n[green]\u2713 SBOM generated[/] \u2014 {component_count} components")
 

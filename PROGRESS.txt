@@ -103,8 +103,43 @@ NOTES:
                           |         cli/simple_cli.py adopted as official CLI interface
                           |         run_scan() wired to real Syft + OSV.dev scanner
                           |         Installed as `vulnledger` command via ~/.local/bin/
-                          |         Tested: 260 deps, 2 critical, 14 high, 8 low, 95.63s
+                           |         Tested: 260 deps, 2 critical, 14 high, 8 low, 95.63s
 
-==============================================================================
-  NEXT: Deploy web dashboard on VPS + post on HN/Reddit
-==============================================================================
+================================================================================
+  SESSION 2 — DEPLOY & LAUNCH (Night of June 27 — Morning of June 28)
+================================================================================
+
+[2026-06-27 21:00] START    | SESSION 2 — VPS Deployment, PyPI, PostHog, Password Reset
+[2026-06-27 22:00] COMPLETED | Hetzner VPS provisioned (CX23, 4GB RAM, 40GB SSD, €5/mo)
+                           |         Ubuntu 24.04, root access, Falkenstein
+[2026-06-27 22:10] COMPLETED | App deployed: nginx reverse proxy, systemd service, auto-restart
+[2026-06-27 22:15] COMPLETED | DuckDNS domain: vulnledger.duckdns.org -> 178.105.115.123
+[2026-06-27 22:20] COMPLETED | HTTPS via Let's Encrypt Certbot (free SSL)
+[2026-06-27 22:30] COMPLETED | Stripe webhook configured (test mode)
+[2026-06-27 22:35] COMPLETED | Syft v1.46.0 installed on VPS (/usr/local/bin/syft)
+[2026-06-27 22:40] COMPLETED | Private GitHub repo created: AKUMA-creator-ng/Vulnledger-app
+                           |         Full web app code pushed (app/, tests/, alembic/)
+[2026-06-27 22:45] COMPLETED | DuckDNS auto-update cron job installed (every 5 min)
+[2026-06-27 23:00] COMPLETED | CLI published to PyPI: vulnledger v0.2.0
+                           |         pip install vulnledger now works
+[2026-06-28 00:30] COMPLETED | Password reset flow implemented:
+                           |         GET/POST /forgot-password, reset model, login link
+                           |         127 tests still passing
+
+================================================================================
+  SUMMARY - WHAT'S LIVE
+================================================================================
+- Web app: https://vulnledger.duckdns.org (HTTPS, auto-restart, systemd + nginx)
+- CLI: pip install vulnledger (PyPI, public GitHub)
+- Stripe: test mode, webhook active
+- Domain: vulnledger.duckdns.org (free, permanent)
+- Private repo: github.com/AKUMA-creator-ng/Vulnledger-app.git
+
+================================================================================
+  NEXT STEPS
+================================================================================
+1. Buy real domain (vulnledger.com - try Namecheap)
+2. Deploy latest code on VPS (git pull + alembic upgrade head)
+3. Set up SendGrid for email alerts
+4. Marketing launch: HN, Reddit, Product Hunt
+5. Get first 10 paying Pro customers

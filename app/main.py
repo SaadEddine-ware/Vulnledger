@@ -1507,12 +1507,11 @@ async def background_image():
 @app.post("/api/onboarding/project")
 async def onboarding_create_project(
     name: str = Form(...),
-    local_path: str = Form(...),
+    repo_url: str = Form(...),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    validated = validate_project_path(local_path, user.id)
-    project = Project(name=name, local_path=validated, user_id=user.id)
+    project = Project(name=name, repo_url=repo_url, user_id=user.id)
     db.add(project)
     db.commit()
     db.refresh(project)
@@ -1566,16 +1565,44 @@ async def create_project(
     return RedirectResponse(url=f"/projects/{project.id}", status_code=303)
 
 
-async def _run_scan_background(scan_id: int, project_id: int, resolved: str, user: User, db_factory):
+import tempfile
+import shutil
+
+
+async def _resolve_scan_target(project, user_id) -> str:
+    """Return a local path to scan. Clones git repos if needed."""
+    if project.repo_url:
+        tmp = tempfile.mkdtemp(prefix="vulnledger_")
+        path = Path(tmp) / "repo"
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "git", "clone", "--depth=1", project.repo_url, str(path),
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            await asyncio.wait_for(proc.wait(), timeout=120)
+            if proc.returncode != 0:
+                raise Exception(f"git clone failed (exit {proc.returncode})")
+            return str(path)
+        except Exception:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
+    return validate_project_path(project.local_path, user_id, require_exists=True)
+
+
+async def _run_scan_background(scan_id: int, project_id: int, user: User, db_factory):
     """Run scan in background, update DB when done."""
+    tmp_cleanup = None
     db = db_factory()
     try:
         scan = db.query(Scan).filter(Scan.id == scan_id).first()
         project = db.query(Project).filter(Project.id == project_id).first()
         if not scan or not project:
+            db.close()
             return
 
-        result = await asyncio.to_thread(scan_project, resolved)
+        scan_path = await _resolve_scan_target(project, user.id)
+        result = await asyncio.to_thread(scan_project, scan_path)
         if result.get("error"):
             scan.status = "failed"
             scan.error_message = result["error"]
@@ -1696,8 +1723,10 @@ async def trigger_scan(
     project = _resolve_project(db, project_id, user.id)
     if project.team_id:
         _check_team_member(db, project.team_id, user.id, roles=["admin", "member"])
-    if not project.local_path:
-        return JSONResponse({"error": "No local path set"}, status_code=400)
+
+    has_repo = bool(project.repo_url)
+    if not has_repo and not project.local_path:
+        return JSONResponse({"error": "Set a git repo URL or local path first"}, status_code=400)
 
     if user.tier == "free":
         recent_scans = db.query(Scan).filter(
@@ -1707,16 +1736,38 @@ async def trigger_scan(
         if recent_scans >= 5:
             return JSONResponse({"error": "Free tier limited to 5 scans/day"}, status_code=429)
 
-    resolved = validate_project_path(project.local_path, user.id, require_exists=True)
-
     scan = Scan(project_id=project_id, user_id=user.id, status="running")
     db.add(scan)
     db.commit()
     db.refresh(scan)
 
-    asyncio.create_task(_run_scan_background(scan.id, project_id, resolved, user, SessionLocal))
+    asyncio.create_task(_run_scan_background(scan.id, project_id, user, SessionLocal))
 
     return JSONResponse({"scan_id": scan.id, "status": "running"})
+
+
+@app.get("/api/projects/{project_id}/scan/{scan_id}")
+async def get_scan_status(
+    project_id: int, scan_id: int,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    scan = db.query(Scan).filter(Scan.id == scan_id, Scan.project_id == project_id, Scan.user_id == user.id).first()
+    if not scan:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    return {
+        "scan_id": scan.id,
+        "status": scan.status,
+        "error": scan.error_message,
+        "component_count": scan.component_count,
+        "total_vulnerabilities": scan.total_vulnerabilities,
+        "summary": {
+            "critical": scan.vuln_critical or 0,
+            "high": scan.vuln_high or 0,
+            "medium": scan.vuln_medium or 0,
+            "low": scan.vuln_low or 0,
+        },
+    }
 
 
 @app.post("/api/projects/{project_id}/set-path")
@@ -1730,6 +1781,21 @@ async def set_local_path(
     if project.team_id:
         _check_team_member(db, project.team_id, user.id, roles=["admin", "member"])
     project.local_path = validate_project_path(local_path, user.id)
+    db.commit()
+    return RedirectResponse(url=f"/projects/{project_id}", status_code=303)
+
+
+@app.post("/api/projects/{project_id}/set-repo")
+async def set_repo_url(
+    project_id: int,
+    repo_url: str = Form(...),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    project = _resolve_project(db, project_id, user.id)
+    if project.team_id:
+        _check_team_member(db, project.team_id, user.id, roles=["admin", "member"])
+    project.repo_url = repo_url
     db.commit()
     return RedirectResponse(url=f"/projects/{project_id}", status_code=303)
 

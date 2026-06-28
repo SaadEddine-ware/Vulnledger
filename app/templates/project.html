@@ -15,16 +15,35 @@
 <script>setTimeout(function(){ location.reload(); }, 5000);</script>
 {% endif %}
 <script>
+var _pollTimer = null;
+function pollScan(pid, sid) {
+  var btn = document.getElementById('scan-btn');
+  fetch('/api/projects/' + pid + '/scan/' + sid)
+    .then(function(r) { return r.json(); })
+    .then(function(s) {
+      if (s.status === 'completed') {
+        btn.textContent = 'Scan complete — ' + (s.total_vulnerabilities || 0) + ' vulns';
+        location.reload();
+      } else if (s.status === 'failed') {
+        alert('Scan failed: ' + (s.error || 'unknown error'));
+        btn.disabled = false;
+        btn.textContent = 'Run Scan';
+      } else {
+        btn.textContent = 'Scanning... (' + s.status + ')';
+        _pollTimer = setTimeout(function() { pollScan(pid, sid); }, 2000);
+      }
+    });
+}
+
 function triggerScan(pid) {
   var btn = document.getElementById('scan-btn');
   btn.disabled = true;
-  btn.textContent = 'Scanning...';
+  btn.textContent = 'Starting...';
   fetch('/api/projects/' + pid + '/scan')
     .then(function(r) { return r.json(); })
     .then(function(d) {
       if (d.error) { alert(d.error); btn.disabled = false; btn.textContent = 'Run Scan'; return; }
-      btn.textContent = 'Scan started — auto-refreshing...';
-      setTimeout(function(){ location.reload(); }, 2000);
+      pollScan(pid, d.scan_id);
     })
     .catch(function() { alert('Scan request failed'); btn.disabled = false; btn.textContent = 'Run Scan'; });
   return false;
@@ -60,9 +79,18 @@ function triggerScan(pid) {
     {% if project.repo_url %}<p><small>Repo: <a href="{{ project.repo_url }}" target="_blank">{{ project.repo_url }}</a></small></p>{% endif %}
     <form action="/api/projects/{{ project.id }}/set-path" method="post" style="margin-top:0.8rem;">
         <div class="form-group">
-            <label class="form-label" for="local_path">Local Path (for scanning)</label>
+            <label class="form-label" for="local_path">Local path (VPS path, only if not using git)</label>
             <div class="flex gap-1">
-                <input class="form-input" type="text" id="local_path" name="local_path" value="{{ project.local_path or '' }}" placeholder="/home/saad/projects/my-app" style="flex:1;">
+                <input class="form-input" type="text" id="local_path" name="local_path" value="{{ project.local_path or '' }}" placeholder="/opt/my-project" style="flex:1;">
+                <button class="btn btn-sm" type="submit">Save</button>
+            </div>
+        </div>
+    </form>
+    <form action="/api/projects/{{ project.id }}/set-repo" method="post" style="margin-top:0.8rem;">
+        <div class="form-group">
+            <label class="form-label" for="repo_url">Git repository URL</label>
+            <div class="flex gap-1">
+                <input class="form-input" type="url" id="repo_url" name="repo_url" value="{{ project.repo_url or '' }}" placeholder="https://github.com/user/project.git" style="flex:1;">
                 <button class="btn btn-sm" type="submit">Save</button>
             </div>
         </div>

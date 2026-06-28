@@ -17,7 +17,7 @@ if _env_path.exists():
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k, _v)
 
-from .database import init_db, get_db, SessionLocal, User, Project, Scan, Vulnerability, ScanSchedule, AlertConfig, AlertDigest, Policy, Team, TeamMember, AuditLog, CustomRole, ApiKey, DataRetention
+from .database import init_db, get_db, SessionLocal, User, Project, Scan, Vulnerability, ScanSchedule, AlertConfig, AlertDigest, Policy, Team, TeamMember, AuditLog, CustomRole, ApiKey, DataRetention, PasswordResetToken
 from .auth import hash_password, verify_password, create_access_token, decode_token, get_current_user, require_user
 from fastapi.responses import PlainTextResponse, FileResponse
 from .scan_engine import scan_project
@@ -27,6 +27,8 @@ from .email import send_critical_vuln_alert
 from .ratelimit import RateLimiter
 from . import analytics
 import secrets
+
+BASE_URL = os.environ.get("VULNLEDGER_BASE_URL", "http://localhost:8000")
 
 login_limiter = RateLimiter(max_requests=10, window_seconds=60)
 register_limiter = RateLimiter(max_requests=5, window_seconds=60)
@@ -287,6 +289,97 @@ async def logout():
 @app.get("/profile", response_class=HTMLResponse)
 async def profile_page(request: Request, user: User = Depends(require_user)):
     return templates.TemplateResponse("profile.html", {"request": request, "user": user})
+
+
+@app.get("/forgot-password", response_class=HTMLResponse)
+async def forgot_password_page(request: Request, user: User = Depends(get_current_user)):
+    return templates.TemplateResponse("forgot_password.html", {"request": request, "user": user})
+
+
+@app.post("/forgot-password")
+async def forgot_password(
+    request: Request,
+    email: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        return templates.TemplateResponse(
+            "forgot_password.html",
+            {"request": request, "error": "No account found with that email", "user": None},
+        )
+    import secrets
+    from datetime import datetime, timezone, timedelta
+    token = secrets.token_urlsafe(48)
+    expires = datetime.now(timezone.utc) + timedelta(hours=1)
+    reset_entry = PasswordResetToken(user_id=user.id, token=token, expires_at=expires)
+    db.add(reset_entry)
+    db.commit()
+    reset_link = f"{BASE_URL}/reset-password/{token}"
+    return templates.TemplateResponse(
+        "forgot_password.html",
+        {"request": request, "sent": True, "reset_link": reset_link, "user": None},
+    )
+
+
+@app.get("/reset-password/{token}", response_class=HTMLResponse)
+async def reset_password_page(request: Request, token: str, db: Session = Depends(get_db)):
+    entry = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token == token,
+        PasswordResetToken.used == 0,
+        PasswordResetToken.expires_at > datetime.now(timezone.utc),
+    ).first()
+    if not entry:
+        return templates.TemplateResponse(
+            "reset_password.html",
+            {"request": request, "expired": True, "token": token, "user": None},
+        )
+    return templates.TemplateResponse(
+        "reset_password.html",
+        {"request": request, "token": token, "user": None},
+    )
+
+
+@app.post("/reset-password/{token}")
+async def reset_password(
+    request: Request,
+    token: str,
+    password: str = Form(...),
+    confirm: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    if password != confirm:
+        return templates.TemplateResponse(
+            "reset_password.html",
+            {"request": request, "error": "Passwords do not match", "token": token, "user": None},
+        )
+    if len(password) < 6:
+        return templates.TemplateResponse(
+            "reset_password.html",
+            {"request": request, "error": "Password must be at least 6 characters", "token": token, "user": None},
+        )
+    entry = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token == token,
+        PasswordResetToken.used == 0,
+        PasswordResetToken.expires_at > datetime.now(timezone.utc),
+    ).first()
+    if not entry:
+        return templates.TemplateResponse(
+            "reset_password.html",
+            {"request": request, "expired": True, "token": token, "user": None},
+        )
+    user = db.query(User).filter(User.id == entry.user_id).first()
+    if not user:
+        return templates.TemplateResponse(
+            "reset_password.html",
+            {"request": request, "error": "User not found", "token": token, "user": None},
+        )
+    from app.auth import hash_password
+    user.hashed_password = hash_password(password)
+    entry.used = 1
+    db.commit()
+    response = RedirectResponse(url="/login", status_code=303)
+    return response
 
 
 # ==================== ALERT SETTINGS ====================

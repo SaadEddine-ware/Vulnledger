@@ -15,10 +15,7 @@ build/
 stripe_APIs-keys
 
 # Private — excluded from public repo
-app/
 references-and-phases/
-PROGRESS.txt
-run.sh
 vulnledger.db
 
 # AI design previews (not code)

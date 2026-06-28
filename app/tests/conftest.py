@@ -16,7 +16,7 @@ os.environ["STRIPE_PRICE_TEAM"] = ""
 os.environ["STRIPE_PRICE_ENTERPRISE"] = ""
 os.environ["STRIPE_WEBHOOK_SECRET"] = ""
 
-from app.database import Base, get_db, User, Project, Scan, Vulnerability, ScanSchedule, AlertConfig, AlertDigest, Policy, Team, TeamMember, AuditLog, CustomRole, ApiKey, DataRetention
+from app.database import Base, get_db, User, Project, Scan, Vulnerability, ScanSchedule, AlertConfig, AlertDigest, Policy, Team, TeamMember, AuditLog, CustomRole, ApiKey, DataRetention, PasswordResetToken
 from app.main import app
 
 

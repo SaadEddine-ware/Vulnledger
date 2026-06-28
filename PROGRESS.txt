@@ -1,0 +1,110 @@
+
+[2026-06-26 23:30] COMPLETED | Step 1: Directory structure created (app/, cli/, tests/)
+[2026-06-26 23:31] COMPLETED | Step 2: Python venv created + activated (3.13.12)
+[2026-06-26 23:33] COMPLETED | Step 3: Core packages installed (fastapi, uvicorn, sqlalchemy, jinja2, httpx, click)
+[2026-06-26 23:40] COMPLETED | Step 4: Syft installed v1.46.0 (via direct download, ~/.local/bin/)
+[2026-06-26 23:45] COMPLETED | Step 5: Grype replaced with OSV.dev API (faster, no DB download)
+                         |         Tested: OSV API returns CVE data for PyPI packages
+[2026-06-26 23:55] COMPLETED | Step 6: FastAPI hello world created + tested
+                         |         /health -> {"status":"ok","version":"0.1.0"}
+                         |         / -> HTML page with "VulnLedger" title
+[2026-06-26 23:56] COMPLETED | Step 7: Server tested on localhost:8000
+[2026-06-26 23:57] COMPLETED | Step 8: requirements.txt generated (22 packages)
+
+NOTES:
+- PATH added to ~/.zshrc: export PATH=$HOME/.local/bin:$PATH
+- Grype replaced with OSV.dev API (Grype's DB is too large for this machine)
+- Syft installed in ~/.local/bin/ (not /usr/local/bin, avoids sudo)
+- Server tested and responds correctly on both endpoints
+================================================================================
+  NEXT: Day 2 — CLI tool (vulnledger scan <path>)
+================================================================================
+
+[2026-06-27 00:15] START    | DAY 2 — CLI Tool
+[2026-06-27 00:16] COMPLETED | cli/__init__.py created
+[2026-06-27 00:16] COMPLETED | cli/models.py created (data classes)
+[2026-06-27 00:18] COMPLETED | cli/main.py created (Click CLI, Syft + OSV.dev integration)
+                         |         Commands: scan, version
+                         |         OSV.dev API used instead of Grype
+[2026-06-27 00:20] COMPLETED | Test: --help works (2 subcommands)
+[2026-06-27 00:22] COMPLETED | Test: --sbom-only scan (170 components found)
+[2026-06-27 00:28] COMPLETED | Test: Full scan (71 packages checked, 36 vulns found)
+                         |         12 High, 8 Low, 16 Unknown severity
+[2026-06-27 00:30] COMPLETED | run.sh convenience script created
+
+NOTES:
+- OSV.dev API works well, individual queries return severity data
+- Batch API doesn't include severity; code uses individual queries
+- 71/170 packages matched in OSV database (system binaries don't)
+- Deprecation warning fixed (utcnow -> now(timezone.utc))
+================================================================================
+  NEXT: Day 3 — Web Dashboard
+================================================================================
+
+[2026-06-27 01:00] START    | DAY 3 — Web Dashboard
+[2026-06-27 01:02] COMPLETED | app/database.py (Project, Scan, Vulnerability models)
+[2026-06-27 01:04] COMPLETED | app/scan_engine.py (Syft + OSV.dev API, web bridge)
+[2026-06-27 01:06] COMPLETED | app/main.py (routes: dashboard, project detail, scan, SBOM download)
+[2026-06-27 01:08] COMPLETED | Templates (base.html, dashboard.html, project.html)
+[2026-06-27 01:15] COMPLETED | Test: Server starts + health endpoint responds
+[2026-06-27 01:16] COMPLETED | Test: Create project via web form
+[2026-06-27 01:17] COMPLETED | Test: Set local path
+[2026-06-27 01:18] COMPLETED | Test: Run scan -> completed with 36 vulns
+                         |         Components: 170, High: 12, Low: 8, Unknown: 16
+[2026-06-27 01:20] COMPLETED | Test: Dashboard shows project stats
+                         |         SBOM download works, scan history table works
+================================================================================
+  PHASE 0 COMPLETE! Ready for Phase 1 (MVP with auth, payments, CI/CD)
+================================================================================
+
+[2026-06-27 02:00] START    | PHASE 1 — MVP COMPLETION
+[2026-06-27 02:30] COMPLETED | DAY 4: User auth (register, login, logout, profile)
+                          |         User model, JWT cookies, bcrypt auth
+                          |         Free tier: 3 project limit
+[2026-06-27 03:00] COMPLETED | DAY 5: Dashboard features
+                          |         Severity filter buttons (Critical/High/Medium/Low/All)
+                          |         Live search via HTMX (CVE/package name)
+                          |         CSV export for Excel/Sheets
+                          |         SBOM JSON preview (expandable)
+                          |         Vuln pagination (50 per page)
+[2026-06-27 04:00] COMPLETED | DAY 6: Stripe payments + email
+                          |         Stripe products created (Pro $19, Team $49, Enterprise $199)
+                          |         Checkout sessions, webhook handler
+                          |         Pricing page with tier buttons
+                          |         SBOM download gated to Pro+
+                          |         Free tier: 5 scans/day limit
+                          |         Email alerts on critical vulns (SendGrid ready)
+                          |         .env config (keys loaded at startup)
+[2026-06-27 05:00] COMPLETED | DAY 7: Dogfood testing + polish
+                          |         Tested on 3 real projects:
+                          |           - venv: 201 components, 24 vulns (1 critical)
+                          |           - Flask: 128 components, 21 vulns (4 high)
+                          |           - Express: 21 components, 0 vulns
+                          |         Custom CSS + shield favicon
+                          |         404/500 error pages with handlers
+                          |         Full E2E flow validated
+
+NOTES:
+- Stripe import takes ~10-21s on this machine (cold start / cached)
+- .env file has all keys (never committed to git)
+- Syft scanning takes 60-80s for large projects
+- Express had 0 vulns (source only, no node_modules installed)
+==============================================================================
+  PHASE 1 COMPLETE! Entering Phase 2 (Launch)
+==============================================================================
+
+[2026-06-27 05:30] START    | PHASE 2 — LAUNCH PREP
+[2026-06-27 05:35] COMPLETED | GitHub OSS release: repo stripped to CLI-only
+                          |         Tagged v0.2.0 at github.com/AKUMA-creator-ng/Vulnledger
+                          |         README badges (CI, version, license) + CI workflow fix
+[2026-06-27 05:45] COMPLETED | Marketing copy written: HN (4 posts), Reddit (3 subs), Twitter/LinkedIn
+[2026-06-27 05:50] COMPLETED | Hosting plan documented: VPS $5-10/mo, domain, Stripe prod keys
+[2026-06-27 06:00] COMPLETED | Interactive CLI simplified: ASCII bust banner, sequential prints
+                          |         cli/simple_cli.py adopted as official CLI interface
+                          |         run_scan() wired to real Syft + OSV.dev scanner
+                          |         Installed as `vulnledger` command via ~/.local/bin/
+                          |         Tested: 260 deps, 2 critical, 14 high, 8 low, 95.63s
+
+==============================================================================
+  NEXT: Deploy web dashboard on VPS + post on HN/Reddit
+==============================================================================

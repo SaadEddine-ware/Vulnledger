@@ -68,12 +68,24 @@ function goStep(n) {
 // Handle HTMX form submission for step 1
 document.body.addEventListener('htmx:afterSwap', function(evt) {
   if (evt.detail.target.id === 'step-1') {
-    var data = JSON.parse(evt.detail.xhr.responseText);
-    if (data.project_id) {
-      _projectId = data.project_id;
-      document.getElementById('scan-btn').href = '/api/projects/' + data.project_id + '/scan';
-      goStep(2);
+    if (evt.detail.xhr.status !== 200) {
+      try {
+        var err = JSON.parse(evt.detail.xhr.responseText);
+        document.getElementById('step-1').innerHTML +=
+          '<p style="color:var(--destructive);margin-top:0.5rem;">✗ ' + (err.detail || 'Unknown error') + '</p>';
+      } catch(e) {
+        document.getElementById('step-1').innerHTML +=
+          '<p style="color:var(--destructive);margin-top:0.5rem;">✗ Server error — check that the path is within the allowed directory</p>';
+      }
+      return;
     }
+    try {
+      var data = JSON.parse(evt.detail.xhr.responseText);
+      if (data.project_id) {
+        _projectId = data.project_id;
+        goStep(2);
+      }
+    } catch(e) {}
   }
 });
 

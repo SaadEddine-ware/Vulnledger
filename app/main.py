@@ -35,18 +35,18 @@ SECURE_COOKIE = BASE_URL.startswith("https://")
 UPLOAD_BASE_DIR = Path(os.environ.get("VULNLEDGER_UPLOAD_DIR", "/var/vulnledger/uploads"))
 
 def validate_project_path(path_str: str, user_id: int, require_exists: bool = False) -> str:
-    """Validate that path resolves within UPLOAD_BASE_DIR/{user_id}/.
+    """Validate that path resolves within UPLOAD_BASE_DIR.
 
     Returns the resolved absolute path string. Raises HTTPException(400) on violation.
     """
-    scoped = (UPLOAD_BASE_DIR / str(user_id)).resolve()
+    scoped = UPLOAD_BASE_DIR.resolve()
     target = Path(path_str).expanduser().resolve()
     try:
         target.relative_to(scoped)
     except ValueError:
         raise HTTPException(
             status_code=400,
-            detail=f"Path must be within your uploads directory ({scoped})",
+            detail=f"Path must be within ({scoped})",
         )
     if require_exists and not target.exists():
         raise HTTPException(status_code=400, detail=f"Path does not exist: {target}")

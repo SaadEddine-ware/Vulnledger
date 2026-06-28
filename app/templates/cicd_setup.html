@@ -4,7 +4,7 @@
 <h1>CI/CD Integration</h1>
 <p style="max-width:600px;">Add VulnLedger scanning to your CI/CD pipeline. Copy the snippet for your platform below.</p>
 
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <div class="card-header">GitHub Action</div>
     <p>Create <code>.github/workflows/vulnledger.yml</code> in your repository:</p>
     <pre style="max-height:none;">name: VulnLedger Scan
@@ -24,11 +24,11 @@ jobs:
       - name: Check CI/CD status
         run: |
           curl -s "{{ request.base_url }}api/cicd/{{ projects[0].id if projects else 'YOUR_PROJECT_ID' }}/check" \
-            -H "Cookie: session=${{ '{' }}{{ '}' }} secrets.SESSION_COOKIE" \
+            -H "Cookie: session=${{ '{' }}{{ '{' }} secrets.SESSION_COOKIE {{ '}' }}{{ '}' }}" \
             | jq .</pre>
 </div>
 
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <div class="card-header">GitLab CI</div>
     <p>Add to your <code>.gitlab-ci.yml</code>:</p>
     <pre style="max-height:none;">vulnledger-scan:
@@ -42,7 +42,7 @@ jobs:
     - main</pre>
 </div>
 
-<div class="glass-card">
+<div class="glass-card scroll-anim">
     <div class="card-header">API Check Endpoint</div>
     <p>You can also call the CI/CD check endpoint directly from any pipeline:</p>
     <pre style="max-height:none;"># Returns {"status": "pass"} or {"status": "fail", "failures": [...]}
@@ -53,7 +53,7 @@ GET {{ request.base_url }}api/cicd/{project_id}/check
 </div>
 
 {% if projects %}
-<div class="glass-card mt-2">
+<div class="glass-card mt-2 scroll-anim">
     <div class="card-header">Your projects</div>
     <table class="compare-table" style="width:100%;">
         <thead>

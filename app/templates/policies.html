@@ -7,7 +7,7 @@
 
 <p style="max-width:600px;">Define rules that trigger alerts or fail CI/CD builds when vulnerabilities meet your conditions.</p>
 
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <div class="card-header">Create Policy</div>
     <form action="/api/policies" method="post">
         <div class="form-row">
@@ -59,7 +59,7 @@
 <h2>Policies</h2>
 {% if policies %}
 {% for p in policies %}
-<div class="glass-card mb-1">
+<div class="glass-card mb-1 scroll-anim">
     <div class="flex flex-between">
         <div>
             <strong>{{ p.name }}</strong>
@@ -83,7 +83,7 @@
 </div>
 {% endfor %}
 {% else %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <h3>No policies yet</h3>
     <p>Create your first policy above to automate vulnerability responses.</p>
 </div>

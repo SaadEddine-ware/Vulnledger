@@ -5,7 +5,7 @@
 <p style="color:var(--text-muted);">Define custom permission sets for team members.</p>
 
 {% if admin_of %}
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <div class="card-header">Create Custom Role</div>
     <form action="/api/enterprise/roles" method="post">
         <div class="form-row">
@@ -33,9 +33,9 @@
 {% endif %}
 
 {% if roles %}
-<div class="project-grid">
+<div class="project-grid anim-stagger">
     {% for role in roles %}
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header">
             <strong>{{ role.name }}</strong>
             <span class="badge">{{ teams[role.team_id].name if role.team_id in teams else 'Unknown' }}</span>
@@ -57,7 +57,7 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <h3>No custom roles defined</h3>
     <p>Create custom permission sets to fine-tune access for your team members.</p>
 </div>

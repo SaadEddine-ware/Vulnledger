@@ -5,10 +5,10 @@
 <p style="color:var(--text-muted);">Configure automatic cleanup of old scan data.</p>
 
 {% if teams %}
-<div class="project-grid">
+<div class="project-grid anim-stagger">
     {% for tid, team in teams.items() %}
     {% set cfg = configs.get(tid) %}
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header"><strong>{{ team.name }}</strong></div>
         <form action="/api/enterprise/retention" method="post">
             <input type="hidden" name="team_id" value="{{ tid }}">
@@ -30,7 +30,7 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <h3>No teams available</h3>
     <p>You need to be a team admin to configure data retention policies.</p>
 </div>

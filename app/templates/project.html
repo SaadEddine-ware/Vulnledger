@@ -12,7 +12,7 @@
     </div>
 </div>
 
-<div class="stat-grid">
+<div class="stat-grid anim-stagger">
     <div class="stat-card">
         <div class="stat-number">{{ scans|length }}</div>
         <div class="stat-label">Total Scans</div>
@@ -35,7 +35,7 @@
     </div>
 </div>
 
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <div class="card-header">Project Settings</div>
     {% if project.description %}<p>{{ project.description }}</p>{% endif %}
     {% if project.repo_url %}<p><small>Repo: <a href="{{ project.repo_url }}" target="_blank">{{ project.repo_url }}</a></small></p>{% endif %}
@@ -146,7 +146,7 @@
 </div>
 
 <h2 class="mt-2">SBOM Preview</h2>
-<details class="glass-card mb-2">
+<details class="glass-card mb-2 scroll-anim">
     <summary>View SBOM JSON</summary>
     {% if latest_scan and latest_scan.sbom_json %}
         <pre>{{ latest_scan.sbom_json | tojson(indent=2) }}</pre>
@@ -157,7 +157,7 @@
 
 <h2>Scan History</h2>
 {% if scans %}
-<div class="glass-table-wrap">
+<div class="glass-table-wrap scroll-anim">
     <table>
         <thead>
             <tr>

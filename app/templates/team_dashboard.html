@@ -16,13 +16,13 @@
 </div>
 
 {% if pending_invites > 0 and membership.role == "admin" %}
-<div class="glass-card mb-2" style="border-left:3px solid #f57c00;">
+<div class="glass-card mb-2 scroll-anim" style="border-left:3px solid #f57c00;">
     <p><strong>{{ pending_invites }} pending invite{{ 's' if pending_invites != 1 else '' }}</strong> &middot; <a href="/team/{{ team.id }}/settings">Manage invites</a></p>
 </div>
 {% endif %}
 
 {% if user.tier in ("pro", "team", "enterprise") %}
-<div class="stat-grid">
+<div class="stat-grid anim-stagger">
     <div class="stat-card"><div class="stat-number">{{ stats.total_projects }}</div><div class="stat-label">Projects</div></div>
     <div class="stat-card"><div class="stat-number">{{ stats.total_scans }}</div><div class="stat-label">Scans</div></div>
     <div class="stat-card"><div class="stat-number">{{ stats.total_vulns }}</div><div class="stat-label">Total Vulns</div></div>
@@ -31,8 +31,8 @@
 </div>
 {% endif %}
 
-<div class="project-grid mb-2">
-    <div class="glass-card">
+<div class="project-grid mb-2 anim-stagger">
+    <div class="glass-card card-3d">
         <div class="card-header">Members</div>
         <table class="vuln-table">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
@@ -51,7 +51,7 @@
         </table>
     </div>
 
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header">Quick Actions</div>
         <div style="display:flex;flex-direction:column;gap:0.5rem;padding:0.25rem 0;">
             {% if membership.role in ("admin", "member") %}
@@ -64,10 +64,10 @@
 
 <h2>Team Projects</h2>
 {% if projects %}
-<div class="project-grid">
+<div class="project-grid anim-stagger">
     {% for proj in projects %}
     {% set latest_scan = '' %}
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header">
             <a href="/projects/{{ proj.id }}"><strong>{{ proj.name }}</strong></a>
         </div>
@@ -80,7 +80,7 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <h3>No team projects yet</h3>
     <p>Create projects under this team to share scans and vulnerability data.</p>
 </div>

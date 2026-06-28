@@ -3,12 +3,12 @@
 {% block content %}
 <div class="mb-2"><a href="/enterprise/compliance">&larr; Back to Compliance</a></div>
 
-<div class="glass-card mb-2" style="text-align:center;">
+<div class="glass-card mb-2 scroll-anim" style="text-align:center;">
     <h1 style="margin:0;">{{ framework }} Compliance Report</h1>
     <p style="color:var(--text-muted);margin:0;">{{ team.name }} &middot; Generated {{ report_date }}</p>
 </div>
 
-<div class="stat-grid mb-2">
+<div class="stat-grid mb-2 anim-stagger">
     <div class="stat-card"><div class="stat-number">{{ projects|length }}</div><div class="stat-label">Projects Scanned</div></div>
     <div class="stat-card"><div class="stat-number">{{ total_vulns }}</div><div class="stat-label">Total Vulnerabilities</div></div>
     <div class="stat-card"><div class="stat-number" style="color:#d32f2f;">{{ total_critical }}</div><div class="stat-label">Critical</div></div>
@@ -17,8 +17,8 @@
     <div class="stat-card"><div class="stat-number" style="color:#81c784;">{{ total_low }}</div><div class="stat-label">Low</div></div>
 </div>
 
-<div class="project-grid mb-2">
-    <div class="glass-card">
+<div class="project-grid mb-2 anim-stagger">
+    <div class="glass-card card-3d">
         <div class="card-header">Project Summary</div>
         <table class="vuln-table">
             <thead><tr><th>Project</th><th>Scans</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr></thead>
@@ -38,7 +38,7 @@
         </table>
     </div>
 
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header">Team Members</div>
         <table class="vuln-table">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
@@ -56,7 +56,7 @@
 </div>
 
 {% if top_vulns %}
-<div class="glass-card">
+<div class="glass-card scroll-anim">
     <div class="card-header">Top Vulnerabilities (20 most severe)</div>
     <table class="vuln-table">
         <thead><tr><th>CVE</th><th>Severity</th><th>Package</th><th>Version</th></tr></thead>
@@ -74,7 +74,7 @@
 </div>
 {% endif %}
 
-<div style="text-align:center;margin-top:1rem;">
+<div class="scroll-anim" style="text-align:center;margin-top:1rem;">
     <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
 </div>
 {% endblock %}

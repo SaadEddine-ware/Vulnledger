@@ -6,8 +6,8 @@
 </div>
 <h1>Team Settings</h1>
 
-<div class="project-grid mb-2">
-    <div class="glass-card">
+<div class="project-grid mb-2 anim-stagger">
+    <div class="glass-card card-3d">
         <div class="card-header">General</div>
         <form action="/api/team/{{ team.id }}/settings" method="post">
             <div class="form-group">
@@ -18,7 +18,7 @@
         </form>
     </div>
 
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header">Danger Zone</div>
         <form action="/api/team/{{ team.id }}/delete" method="post" onsubmit="return confirm('Delete the entire team? This cannot be undone.')">
             <p style="color:var(--text-muted);">This permanently deletes the team and all associated data.</p>
@@ -28,7 +28,7 @@
 </div>
 
 <h2>Invite Members</h2>
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <form action="/api/team/{{ team.id }}/invite" method="post">
         <div class="form-row">
             <div class="form-group">
@@ -49,7 +49,7 @@
 </div>
 
 <h2>Members</h2>
-<div class="glass-card">
+<div class="glass-card scroll-anim">
     <table class="vuln-table">
         <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
         <tbody>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Log In - VulnLedger{% endblock %}
 {% block content %}
-<div class="glass-card card-centered">
+<div class="glass-card card-centered scroll-anim">
     <div class="card-header" style="text-align:center;"><h2 style="margin:0;">Log In</h2></div>
     {% if error %}<p class="alert alert-error" style="text-align:center;">{{ error }}</p>{% endif %}
     <form action="/login" method="post">

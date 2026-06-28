@@ -4,7 +4,7 @@
 <h1>API Keys</h1>
 <p style="color:var(--text-muted);">Generate API keys for programmatic access to vulnerability data.</p>
 
-<div class="glass-card mb-2">
+<div class="glass-card mb-2 scroll-anim">
     <div class="card-header">Create API Key</div>
     <form action="/api/enterprise/api-keys" method="post">
         <div class="form-row">
@@ -28,7 +28,7 @@
 
 {% if keys %}
 <h2>Active Keys</h2>
-<div class="glass-card">
+<div class="glass-card scroll-anim">
     <table class="vuln-table">
         <thead><tr><th>Name</th><th>Key Prefix</th><th>Scope</th><th>Last Used</th><th>Created</th><th>Actions</th></tr></thead>
         <tbody>
@@ -50,7 +50,7 @@
     </table>
 </div>
 {% else %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <h3>No API keys yet</h3>
     <p>API keys allow CI/CD pipelines and external tools to access vulnerability data programmatically.</p>
 </div>

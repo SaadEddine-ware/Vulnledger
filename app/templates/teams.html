@@ -6,9 +6,9 @@
     <a href="/teams/create" class="btn btn-primary">Create Team</a>
 </div>
 {% if teams %}
-<div class="project-grid">
+<div class="project-grid anim-stagger">
     {% for t in teams %}
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header">
             <a href="/team/{{ t.id }}"><strong>{{ t.name }}</strong></a>
             <span class="badge badge-{{ 'green' if role_map[t.id] == 'admin' else 'yellow' }}">{{ role_map[t.id] }}</span>
@@ -22,7 +22,7 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <h3>No teams yet</h3>
     <p>Create a team to collaborate with your colleagues on vulnerability management.</p>
     <a href="/teams/create" class="btn btn-primary">Create Team</a>

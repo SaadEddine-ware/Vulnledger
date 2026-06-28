@@ -5,14 +5,14 @@
 <p style="color:var(--text-muted);">Generate vulnerability summary reports for compliance frameworks.</p>
 
 {% if error %}
-<div class="glass-card empty-state">
+<div class="glass-card empty-state scroll-anim">
     <p>{{ error }}</p>
     <a href="/teams/create" class="btn btn-primary">Create Team</a>
 </div>
 {% else %}
-<div class="project-grid">
+<div class="project-grid anim-stagger">
     {% for tid, team in teams.items() %}
-    <div class="glass-card">
+    <div class="glass-card card-3d">
         <div class="card-header"><strong>{{ team.name }}</strong></div>
         <p>Generate a compliance report for this team's projects.</p>
         <div style="display:flex;flex-direction:column;gap:0.5rem;">

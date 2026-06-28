@@ -23,15 +23,38 @@ from fastapi.responses import PlainTextResponse, FileResponse
 from .scan_engine import scan_project
 from . import payments
 from .payments import stripe
+from .pricing_config import get_pricing_context
 from .email import send_critical_vuln_alert
 from .ratelimit import RateLimiter
 from . import analytics
 import secrets
 
 BASE_URL = os.environ.get("VULNLEDGER_BASE_URL", "http://localhost:8000")
+SECURE_COOKIE = BASE_URL.startswith("https://")
+
+UPLOAD_BASE_DIR = Path(os.environ.get("VULNLEDGER_UPLOAD_DIR", "/var/vulnledger/uploads"))
+
+def validate_project_path(path_str: str, user_id: int, require_exists: bool = False) -> str:
+    """Validate that path resolves within UPLOAD_BASE_DIR/{user_id}/.
+
+    Returns the resolved absolute path string. Raises HTTPException(400) on violation.
+    """
+    scoped = (UPLOAD_BASE_DIR / str(user_id)).resolve()
+    target = Path(path_str).expanduser().resolve()
+    try:
+        target.relative_to(scoped)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Path must be within your uploads directory ({scoped})",
+        )
+    if require_exists and not target.exists():
+        raise HTTPException(status_code=400, detail=f"Path does not exist: {target}")
+    return str(target)
 
 login_limiter = RateLimiter(max_requests=10, window_seconds=60)
 register_limiter = RateLimiter(max_requests=5, window_seconds=60)
+forgot_limiter = RateLimiter(max_requests=3, window_seconds=300)
 scan_limiter = RateLimiter(max_requests=10, window_seconds=60)
 webhook_limiter = RateLimiter(max_requests=20, window_seconds=60)
 apikey_limiter = RateLimiter(max_requests=5, window_seconds=60)
@@ -233,7 +256,7 @@ async def register(
     analytics.track_signup(str(user.id), user.email)
     token = create_access_token(user.id)
     response = RedirectResponse(url="/onboarding", status_code=303)
-    response.set_cookie(key="session", value=token, httponly=True, max_age=30*24*3600)
+    response.set_cookie(key="session", value=token, httponly=True, secure=SECURE_COOKIE, samesite="lax", max_age=30*24*3600)
     return response
 
 
@@ -275,7 +298,7 @@ async def login(
     analytics.track_login(str(user.id))
     token = create_access_token(user.id)
     response = RedirectResponse(url="/", status_code=303)
-    response.set_cookie(key="session", value=token, httponly=True, max_age=30*24*3600)
+    response.set_cookie(key="session", value=token, httponly=True, secure=SECURE_COOKIE, samesite="lax", max_age=30*24*3600)
     return response
 
 
@@ -301,6 +324,7 @@ async def forgot_password(
     request: Request,
     email: str = Form(...),
     db: Session = Depends(get_db),
+    _: None = Depends(forgot_limiter),
 ):
     user = db.query(User).filter(User.email == email).first()
     if not user:
@@ -316,9 +340,21 @@ async def forgot_password(
     db.add(reset_entry)
     db.commit()
     reset_link = f"{BASE_URL}/reset-password/{token}"
+    from .email import send_email
+    send_email(
+        to_email=email,
+        subject="Reset your VulnLedger password",
+        content=f"""
+        <h2>Password Reset</h2>
+        <p>Click the link below to reset your password. This link expires in 1 hour.</p>
+        <p><a href="{reset_link}" style="background:#22C55E;color:#000;padding:10px 20px;text-decoration:none;border-radius:6px;display:inline-block;">Reset Password</a></p>
+        <p style="color:#888;font-size:0.85em;">If you didn't request this, you can safely ignore this email.</p>
+        <hr><p style="color:#888;font-size:0.8em;">VulnLedger - SBOM Compliance</p>
+        """,
+    )
     return templates.TemplateResponse(
         "forgot_password.html",
-        {"request": request, "sent": True, "reset_link": reset_link, "user": None},
+        {"request": request, "sent": True, "user": None},
     )
 
 
@@ -1182,7 +1218,8 @@ feature_pages = {
 
 @app.get("/features", response_class=HTMLResponse)
 async def features_page(request: Request, user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("features.html", {"request": request, "user": user})
+    ctx = get_pricing_context()
+    return templates.TemplateResponse("features.html", {"request": request, "user": user, **ctx})
 
 
 @app.get("/features/{slug}", response_class=HTMLResponse)
@@ -1190,24 +1227,28 @@ async def feature_detail(request: Request, slug: str, user: User = Depends(get_c
     template = feature_pages.get(slug)
     if not template:
         raise HTTPException(status_code=404, detail="Feature not found")
-    return templates.TemplateResponse(template, {"request": request, "user": user})
+    ctx = get_pricing_context()
+    return templates.TemplateResponse(template, {"request": request, "user": user, **ctx})
 
 
 @app.get("/compare", response_class=HTMLResponse)
 async def compare_page(request: Request, user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("compare.html", {"request": request, "user": user})
+    ctx = get_pricing_context()
+    return templates.TemplateResponse("compare.html", {"request": request, "user": user, **ctx})
 
 
 @app.get("/faq", response_class=HTMLResponse)
 async def faq_page(request: Request, user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("faq.html", {"request": request, "user": user})
+    ctx = get_pricing_context()
+    return templates.TemplateResponse("faq.html", {"request": request, "user": user, **ctx})
 
 
 # ==================== STRIPE ROUTES ====================
 
 @app.get("/pricing", response_class=HTMLResponse)
 async def pricing_page(request: Request, user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("pricing.html", {"request": request, "user": user})
+    ctx = get_pricing_context()
+    return templates.TemplateResponse("pricing.html", {"request": request, "user": user, **ctx})
 
 
 @app.get("/api/create-checkout/{tier}")
@@ -1247,6 +1288,12 @@ async def payment_success(
     if user and session_id:
         try:
             checkout_session = stripe.checkout.Session.retrieve(session_id)
+            session_user_id = checkout_session.get("metadata", {}).get("user_id")
+            if str(user.id) != session_user_id:
+                return templates.TemplateResponse(
+                    "payment_success.html",
+                    {"request": request, "user": user, "session_id": session_id, "upgraded": False, "error": "Session does not match your account"},
+                )
             if checkout_session.get("payment_status") == "paid":
                 tier = checkout_session.get("metadata", {}).get("tier", "pro")
                 user.tier = tier
@@ -1299,7 +1346,8 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db), _: Non
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if not user:
-        return templates.TemplateResponse("landing.html", {"request": request, "user": None})
+        ctx = get_pricing_context()
+        return templates.TemplateResponse("landing.html", {"request": request, "user": None, **ctx})
 
     if user and not user.onboarding_done:
         return RedirectResponse(url="/onboarding")
@@ -1448,7 +1496,8 @@ async def onboarding_create_project(
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    project = Project(name=name, local_path=local_path, user_id=user.id)
+    validated = validate_project_path(local_path, user.id)
+    project = Project(name=name, local_path=validated, user_id=user.id)
     db.add(project)
     db.commit()
     db.refresh(project)
@@ -1483,11 +1532,12 @@ async def create_project(
     if actual_team_id:
         _check_team_member(db, actual_team_id, user.id, roles=["admin", "member"])
 
+    validated = validate_project_path(local_path, user.id) if local_path else None
     project = Project(
         name=name,
         repo_url=repo_url or None,
         description=description or None,
-        local_path=local_path or None,
+        local_path=validated,
         user_id=user.id,
         team_id=actual_team_id,
     )
@@ -1522,9 +1572,7 @@ async def trigger_scan(
         if recent_scans >= 5:
             raise HTTPException(status_code=429, detail="Free tier limited to 5 scans/day. Upgrade to Pro.")
 
-    resolved = str(Path(project.local_path).expanduser().resolve())
-    if not os.path.exists(resolved):
-        raise HTTPException(status_code=400, detail=f"Path does not exist: {resolved}")
+    resolved = validate_project_path(project.local_path, user.id, require_exists=True)
 
     scan = Scan(project_id=project_id, user_id=user.id, status="running")
     db.add(scan)
@@ -1658,8 +1706,7 @@ async def set_local_path(
     project = _resolve_project(db, project_id, user.id)
     if project.team_id:
         _check_team_member(db, project.team_id, user.id, roles=["admin", "member"])
-    resolved = str(Path(local_path).expanduser().resolve())
-    project.local_path = resolved
+    project.local_path = validate_project_path(local_path, user.id)
     db.commit()
     return RedirectResponse(url=f"/projects/{project_id}", status_code=303)
 

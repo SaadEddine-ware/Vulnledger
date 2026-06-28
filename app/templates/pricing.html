@@ -62,85 +62,28 @@
 </div>
 
 <div class="pricing-grid anim-stagger" id="pricing-grid">
-    <div class="pricing-card">
-        <h4>Free</h4>
-        <div class="price">$0</div>
-        <div class="price-label">Forever free</div>
+    {% for key, plan in plans.items() %}
+    <div class="pricing-card{% if plan.highlight %} highlight{% endif %}">
+        {% if plan.highlight %}<div class="popular-badge">Most Popular</div>{% endif %}
+        <h4>{{ plan.name }}</h4>
+        <div class="price price-monthly">{% if plan.price_monthly == 0 %}Free{% else %}${{ plan.price_monthly }}{% endif %}</div>
+        <div class="price price-annual">{% if plan.price_annual == 0 %}Free{% else %}${{ plan.price_annual }}{% endif %}</div>
+        <div class="price-label price-monthly">{{ plan.label_monthly }}</div>
+        <div class="price-label price-annual">{% if plan.price_annual == 0 %}Forever free{% else %}/year <span style="font-size:0.8rem;color:var(--success);">(${{ "%.2f"|format(plan.annual_per_month) }}/mo)</span>{% endif %}</div>
         <ul class="features">
-            <li>Open source CLI</li>
-            <li>3 projects</li>
-            <li>5 scans/day</li>
-            <li>SBOM generation</li>
-            <li>Vulnerability scanning</li>
-            <li>Community support</li>
+            {% for f in plan.features %}
+            <li>{{ f }}</li>
+            {% endfor %}
         </ul>
-        <a href="/register" class="btn btn-primary">Get Started</a>
-    </div>
-    <div class="pricing-card highlight">
-        <h4>Pro</h4>
-        <div class="price price-monthly">$19</div>
-        <div class="price price-annual">$190</div>
-        <div class="price-label price-monthly">/month</div>
-        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:var(--success);">($15.83/mo)</span></div>
-        <ul class="features">
-            <li>Everything in Free</li>
-            <li>Unlimited projects</li>
-            <li>Unlimited scans</li>
-            <li><a href="/features/continuous-monitoring">Continuous monitoring</a></li>
-            <li><a href="/features/dashboard-analytics">Dashboard &amp; analytics</a></li>
-            <li><a href="/features/alerts-notifications">Email alerts</a></li>
-            <li><a href="/features/ci-cd-integration">CI/CD integration</a></li>
-            <li><a href="/features/policy-engine">Policy engine</a></li>
-            <li>SBOM download</li>
-            <li>CSV export</li>
-            <li>Priority support</li>
-        </ul>
-        {% if user %}
-            <a href="/api/create-checkout/pro?billing=monthly" class="btn btn-primary" id="pro-btn">Upgrade Monthly</a>
+        {% if plan.price_monthly == 0 %}
+            <a href="/register" class="btn btn-primary">Get Started</a>
+        {% elif user %}
+            <a href="/api/create-checkout/{{ key }}?billing=monthly" class="btn btn-primary" id="{{ key }}-btn">Upgrade Monthly</a>
         {% else %}
             <a href="/register" class="btn btn-primary">Get Started</a>
         {% endif %}
     </div>
-    <div class="pricing-card">
-        <h4>Team</h4>
-        <div class="price price-monthly">$29</div>
-        <div class="price price-annual">$290</div>
-        <div class="price-label price-monthly">/month</div>
-        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:var(--success);">($24.17/mo)</span></div>
-        <ul class="features">
-            <li>Everything in Pro</li>
-            <li>20 team members</li>
-            <li><a href="/features/team-collaboration">Shared dashboards</a></li>
-            <li><a href="/features/alerts-notifications">Slack alerts</a></li>
-            <li>Full audit log</li>
-            <li>Role-based access</li>
-        </ul>
-        {% if user %}
-            <a href="/api/create-checkout/team?billing=monthly" class="btn btn-primary" id="team-btn">Upgrade Monthly</a>
-        {% else %}
-            <a href="/register" class="btn btn-primary">Get Started</a>
-        {% endif %}
-    </div>
-    <div class="pricing-card">
-        <h4>Enterprise</h4>
-        <div class="price price-monthly">$99</div>
-        <div class="price price-annual">$990</div>
-        <div class="price-label price-monthly">/month</div>
-        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:var(--success);">($82.50/mo)</span></div>
-        <ul class="features">
-            <li>Everything in Team</li>
-            <li>Unlimited members</li>
-            <li>Compliance reports</li>
-            <li>Custom RBAC roles</li>
-            <li>API keys</li>
-            <li>Data retention policies</li>
-        </ul>
-        {% if user %}
-            <a href="/api/create-checkout/enterprise?billing=monthly" class="btn btn-primary" id="ent-btn">Upgrade Monthly</a>
-        {% else %}
-            <a href="/register" class="btn btn-primary">Get Started</a>
-        {% endif %}
-    </div>
+    {% endfor %}
 </div>
 
 <script>

@@ -20,3 +20,8 @@ vulnledger.db
 
 # AI design previews (not code)
 vulnledger_preview.*
+
+# Node / UI Pro Max
+node_modules/
+package-lock.json
+package.json

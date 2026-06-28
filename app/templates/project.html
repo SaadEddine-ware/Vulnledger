@@ -18,19 +18,19 @@
         <div class="stat-label">Total Scans</div>
     </div>
     <div class="stat-card">
-        <div class="stat-number" style="color:#d32f2f;">{{ latest_scan.vuln_critical if latest_scan else 0 }}</div>
+        <div class="stat-number critical">{{ latest_scan.vuln_critical if latest_scan else 0 }}</div>
         <div class="stat-label">Critical</div>
     </div>
     <div class="stat-card">
-        <div class="stat-number" style="color:#f57c00;">{{ latest_scan.vuln_high if latest_scan else 0 }}</div>
+        <div class="stat-number high">{{ latest_scan.vuln_high if latest_scan else 0 }}</div>
         <div class="stat-label">High</div>
     </div>
     <div class="stat-card">
-        <div class="stat-number" style="color:#fbc02d;">{{ latest_scan.vuln_medium if latest_scan else 0 }}</div>
+        <div class="stat-number medium">{{ latest_scan.vuln_medium if latest_scan else 0 }}</div>
         <div class="stat-label">Medium</div>
     </div>
     <div class="stat-card">
-        <div class="stat-number" style="color:#388e3c;">{{ latest_scan.vuln_low if latest_scan else 0 }}</div>
+        <div class="stat-number low">{{ latest_scan.vuln_low if latest_scan else 0 }}</div>
         <div class="stat-label">Low</div>
     </div>
 </div>
@@ -52,7 +52,7 @@
     <hr>
     <div class="flex gap-1" style="margin-top:0.8rem;">
         <form action="/api/projects/{{ project.id }}/delete" method="post" onsubmit="return confirm('Delete this project and all its scans? This cannot be undone.');">
-            <button class="btn btn-sm" style="background:var(--danger);color:#fff;">Delete Project</button>
+            <button class="btn btn-sm" style="background:var(--destructive);color:#fff;">Delete Project</button>
         </form>
     </div>
 
@@ -133,8 +133,8 @@
                 <td><span class="badge badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span></td>
                 <td><code>{{ vuln.package_name }}</code></td>
                 <td>{{ vuln.installed_version }}</td>
-                <td>{% if vuln.fixed_version and vuln.fixed_version != "unfixed" %}<span style="color:green;">{{ vuln.fixed_version }}</span>{% else %}<span style="color:#888;">No fix</span>{% endif %}</td>
-                <td>{% if vuln.description %}<small>{{ vuln.description[:100] }}{% if vuln.description|length > 100 %}...{% endif %}</small>{% else %}<small style="color:#888;">N/A</small>{% endif %}</td>
+                <td>{% if vuln.fixed_version and vuln.fixed_version != "unfixed" %}<span style="color:var(--success);">{{ vuln.fixed_version }}</span>{% else %}<span class="text-muted">No fix</span>{% endif %}</td>
+                <td>{% if vuln.description %}<small>{{ vuln.description[:100] }}{% if vuln.description|length > 100 %}...{% endif %}</small>{% else %}<small class="text-muted">N/A</small>{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>

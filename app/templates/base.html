@@ -4,22 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}VulnLedger{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="/static/custom.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 10L15 25v20c0 25 15 35 35 45 20-10 35-20 35-45V25L50 10z' fill='%236366f1' opacity='0.8'/><path d='M42 55l-8-8-4 4 12 12 20-20-4-4z' fill='%23fff' opacity='0.9'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 10L15 25v20c0 25 15 35 35 45 20-10 35-20 35-45V25L50 10z' fill='%2322c55e' opacity='0.8'/><path d='M42 55l-8-8-4 4 12 12 20-20-4-4z' fill='%23fff' opacity='0.9'/></svg>">
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
     {% if posthog_key %}
     <script>
-        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=[]),_.i=[],_.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("head")[0]).appendChild(p);var u=t.posthog;s.api_host||(s.api_host="https://app.posthog.com");var _=s;_.init=function(t,e,o){u.init(t,e,o),u.is_snippet&&(_.is_snippet=!0)},_.i=[],_.ui={},_.people=_.people||{},_.toString=function(t){var e="posthog";return"posthog"!==t&&(e+="."+t),e+(_.i.length?" "+_.i.join(", "):"")},_.people.toString=function(){return _.toString("people")},_.i.push(["init",i,s,a])}(document,window.location.href,{api_host:"https://app.posthog.com",loaded:function(){window.posthog.init("{{ posthog_key }}",{api_host:"https://app.posthog.com",person_profiles:"identified_only"})}});
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=[],_.i=[],_.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("head")[0]).appendChild(p);var u=t.posthog;s.api_host||(s.api_host="https://app.posthog.com");var _=s;_.init=function(t,e,o){u.init(t,e,o),u.is_snippet&&(_.is_snippet=!0)},_.i=[],_.ui={},_.people=_.people||{},_.toString=function(t){var e="posthog";return"posthog"!==t&&(e+="."+t),e+(_.i.length?" "+_.i.join(", "):"")},_.people.toString=function(){return _.toString("people")},_.i.push(["init",i,s,a])}(document,window.location.href,{api_host:"https://app.posthog.com",loaded:function(){window.posthog.init("{{ posthog_key }}",{api_host:"https://app.posthog.com",person_profiles:"identified_only"})}});
     </script>
     {% endif %}
 </head>
 <body>
-    <div id="bg-portrait"></div>
-    <div id="bg-overlay"></div>
+    <div class="bg-mesh">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
 
     <div class="page-wrap">
         <nav class="glass-nav">
-            <a href="/" class="brand">VulnLedger</a>
+            <a href="/" class="brand">Vuln<span class="brand-accent">Ledger</span></a>
             <ul class="nav-links">
                 <li><a href="/features">Features</a></li>
                 <li><a href="/pricing">Pricing</a></li>
@@ -42,7 +47,7 @@
                 <li><a href="/logout">Logout</a></li>
                 {% else %}
                 <li><a href="/login">Login</a></li>
-                <li><a href="/register">Register</a></li>
+                <li><a href="/register" class="btn btn-sm btn-primary">Register</a></li>
                 {% endif %}
             </ul>
         </nav>
@@ -58,19 +63,43 @@
 
     <script>
     (function() {
-        var bg = document.getElementById('bg-portrait');
-        if (!bg) return;
-        var centerX = window.innerWidth / 2;
-        var centerY = window.innerHeight / 2;
-        var maxMove = 8;
-        document.addEventListener('mousemove', function(e) {
-            var deltaX = (e.clientX - centerX) / centerX;
-            var deltaY = (e.clientY - centerY) / centerY;
-            bg.style.transform = 'translate(' + (deltaX * maxMove) + 'px, ' + (deltaY * maxMove) + 'px)';
+        var mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mql.matches) return;
+
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.scroll-anim, .landing-metric, .feature-grid .glass-card').forEach(function(el) {
+            observer.observe(el);
         });
-        window.addEventListener('resize', function() {
-            centerX = window.innerWidth / 2;
-            centerY = window.innerHeight / 2;
+
+        var tiltEls = document.querySelectorAll('.card-3d');
+        tiltEls.forEach(function(card) {
+            var inner = card.querySelector('.card-3d-inner') || card;
+            card.addEventListener('mousemove', function(e) {
+                var rect = card.getBoundingClientRect();
+                var x = (e.clientX - rect.left) / rect.width - 0.5;
+                var y = (e.clientY - rect.top) / rect.height - 0.5;
+                inner.style.transform = 'perspective(800px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg)';
+            });
+            card.addEventListener('mouseleave', function() {
+                inner.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg)';
+            });
+        });
+
+        document.documentElement.style.setProperty('--mouse-x', '0px');
+        document.documentElement.style.setProperty('--mouse-y', '0px');
+        document.addEventListener('mousemove', function(e) {
+            var x = (e.clientX / window.innerWidth - 0.5) * 12;
+            var y = (e.clientY / window.innerHeight - 0.5) * 12;
+            document.documentElement.style.setProperty('--mouse-x', x + 'px');
+            document.documentElement.style.setProperty('--mouse-y', y + 'px');
         });
     })();
     </script>

@@ -9,18 +9,19 @@
     gap: 0.75rem;
     margin-bottom: 2rem;
     font-size: 0.95rem;
+    color: var(--text-secondary);
 }
 .billing-toggle .toggle-track {
     width: 48px;
     height: 26px;
-    background: rgba(255,255,255,0.15);
+    background: var(--border);
     border-radius: 13px;
     position: relative;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background var(--transition);
 }
 .billing-toggle .toggle-track.active {
-    background: #6366f1;
+    background: var(--accent);
 }
 .billing-toggle .toggle-knob {
     width: 20px;
@@ -30,13 +31,13 @@
     position: absolute;
     top: 3px;
     left: 3px;
-    transition: left 0.2s;
+    transition: left var(--transition);
 }
 .billing-toggle .toggle-track.active .toggle-knob {
     left: 25px;
 }
 .billing-toggle .save-badge {
-    background: #22c55e;
+    background: var(--success);
     color: #000;
     font-size: 0.75rem;
     padding: 0.1rem 0.4rem;
@@ -52,7 +53,7 @@
 <h1 style="text-align:center;">Simple, transparent pricing</h1>
 <p style="text-align:center;max-width:500px;margin:0 auto 2rem;">Start free, upgrade when you need more. <a href="/compare">Compare plans &rarr;</a></p>
 
-<div class="billing-toggle">
+<div class="billing-toggle scroll-anim">
     <span id="label-monthly">Monthly</span>
     <div class="toggle-track active" id="billing-switch" onclick="toggleBilling()">
         <div class="toggle-knob"></div>
@@ -60,7 +61,7 @@
     <span id="label-annual">Annual <span class="save-badge">Save 17%</span></span>
 </div>
 
-<div class="pricing-grid" id="pricing-grid">
+<div class="pricing-grid anim-stagger" id="pricing-grid">
     <div class="pricing-card">
         <h4>Free</h4>
         <div class="price">$0</div>
@@ -80,7 +81,7 @@
         <div class="price price-monthly">$19</div>
         <div class="price price-annual">$190</div>
         <div class="price-label price-monthly">/month</div>
-        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:#22c55e;">($15.83/mo)</span></div>
+        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:var(--success);">($15.83/mo)</span></div>
         <ul class="features">
             <li>Everything in Free</li>
             <li>Unlimited projects</li>
@@ -105,7 +106,7 @@
         <div class="price price-monthly">$29</div>
         <div class="price price-annual">$290</div>
         <div class="price-label price-monthly">/month</div>
-        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:#22c55e;">($24.17/mo)</span></div>
+        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:var(--success);">($24.17/mo)</span></div>
         <ul class="features">
             <li>Everything in Pro</li>
             <li>20 team members</li>
@@ -125,7 +126,7 @@
         <div class="price price-monthly">$99</div>
         <div class="price price-annual">$990</div>
         <div class="price-label price-monthly">/month</div>
-        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:#22c55e;">($82.50/mo)</span></div>
+        <div class="price-label price-annual">/year <span style="font-size:0.8rem;color:var(--success);">($82.50/mo)</span></div>
         <ul class="features">
             <li>Everything in Team</li>
             <li>Unlimited members</li>
@@ -167,7 +168,7 @@ function updateButtons(b) {
 }
 </script>
 
-<div style="text-align:center;padding:3rem 0;">
+<div class="scroll-anim" style="text-align:center;padding:3rem 0;">
     <h2>Not sure which plan?</h2>
     <p>Compare features side-by-side with Snyk, Anchore, and others.</p>
     <a href="/compare" class="btn btn-primary">See Comparison &rarr;</a>

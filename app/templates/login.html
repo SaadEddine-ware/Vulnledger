@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Log In - VulnLedger{% endblock %}
 {% block content %}
-<div class="glass-card" style="max-width:440px;margin:4rem auto;">
+<div class="glass-card card-centered">
     <div class="card-header" style="text-align:center;"><h2 style="margin:0;">Log In</h2></div>
-    {% if error %}<p style="color:#d32f2f;text-align:center;">{{ error }}</p>{% endif %}
+    {% if error %}<p class="alert alert-error" style="text-align:center;">{{ error }}</p>{% endif %}
     <form action="/login" method="post">
         <div class="form-group">
             <label class="form-label" for="email">Email</label>

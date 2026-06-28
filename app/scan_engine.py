@@ -5,6 +5,8 @@ import httpx
 from pathlib import Path
 from datetime import datetime, timezone
 
+from .cache import osv_cache, osv_cache_key
+
 
 def run_syft(target_path: str) -> dict:
     target_path = str(Path(target_path).resolve())
@@ -29,6 +31,10 @@ def run_syft(target_path: str) -> dict:
 
 
 def lookup_osv(package_name: str, version: str, ecosystem: str = "PyPI") -> list:
+    key = osv_cache_key(package_name, version, ecosystem)
+    cached = osv_cache.get(key)
+    if cached is not None:
+        return cached
     try:
         resp = httpx.post(
             "https://api.osv.dev/v1/query",
@@ -38,28 +44,68 @@ def lookup_osv(package_name: str, version: str, ecosystem: str = "PyPI") -> list
         if resp.status_code != 200:
             return []
         data = resp.json()
-        return data.get("vulns", [])
+        result = data.get("vulns", [])
+        osv_cache[key] = result
+        return result
     except Exception:
         return []
 
 
 def batch_lookup_osv(queries: list[dict]) -> list[list]:
-    """Batch-query OSV.dev for multiple packages in a single request."""
+    """Batch-query OSV.dev with per-package caching.
+
+    Checks local cache first for each query; only uncached packages
+    are sent to the batch API. Results are merged in input order.
+    """
     if not queries:
         return []
+
+    cached_results: dict[int, list] = {}
+    misses: list[int] = []
+    miss_queries: list[dict] = []
+
+    for idx, q in enumerate(queries):
+        pkg = q.get("package", {})
+        name = pkg.get("name", "")
+        version = q.get("version", "")
+        ecosystem = pkg.get("ecosystem", "PyPI")
+        key = osv_cache_key(name, version, ecosystem)
+        cached = osv_cache.get(key)
+        if cached is not None:
+            cached_results[idx] = cached
+        else:
+            misses.append(idx)
+            miss_queries.append(q)
+
+    if not miss_queries:
+        return [cached_results[i] for i in range(len(queries))]
+
     try:
         resp = httpx.post(
             "https://api.osv.dev/v1/querybatch",
-            json={"queries": queries},
+            json={"queries": miss_queries},
             timeout=60,
         )
         if resp.status_code != 200:
-            return [[] for _ in queries]
-        data = resp.json()
-        results = data.get("results", [])
-        return [r.get("vulns", []) if r else [] for r in results]
+            fresh = [[] for _ in miss_queries]
+        else:
+            data = resp.json()
+            results = data.get("results", [])
+            fresh = [r.get("vulns", []) if r else [] for r in results]
     except Exception:
-        return [[] for _ in queries]
+        fresh = [[] for _ in miss_queries]
+
+    for local_idx, vulns in zip(misses, fresh):
+        q = queries[local_idx]
+        pkg = q.get("package", {})
+        name = pkg.get("name", "")
+        version = q.get("version", "")
+        ecosystem = pkg.get("ecosystem", "PyPI")
+        key = osv_cache_key(name, version, ecosystem)
+        osv_cache[key] = vulns
+        cached_results[local_idx] = vulns
+
+    return [cached_results[i] for i in range(len(queries))]
 
 
 def extract_fix(vuln: dict) -> str:

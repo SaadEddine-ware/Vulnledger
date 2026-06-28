@@ -59,7 +59,22 @@ scan_limiter = RateLimiter(max_requests=10, window_seconds=60)
 webhook_limiter = RateLimiter(max_requests=20, window_seconds=60)
 apikey_limiter = RateLimiter(max_requests=5, window_seconds=60)
 
+import logging, time
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", force=True)
+timing_log = logging.getLogger("vulnledger.timing")
+
 app = FastAPI(title="VulnLedger", version="0.2.0")
+
+
+@app.middleware("http")
+async def timing_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed = int((time.perf_counter() - start) * 1000)
+    timing_log.info(f"{request.method} {request.url.path} {response.status_code} {elapsed}ms")
+    return response
+
 
 static_dir = Path(__file__).parent / "static"
 static_dir.mkdir(exist_ok=True)

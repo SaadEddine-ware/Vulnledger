@@ -393,6 +393,72 @@ footer.page-footer {
 .toggle-btn.active { background: var(--accent); color: #000; }
 .toggle-btn:hover:not(.active) { color: var(--text); }
 
+/* ── Methodology tooltip ── */
+.benchmark-methodology {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: help;
+}
+.benchmark-methodology .info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+.benchmark-methodology .info-icon:hover {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+}
+.benchmark-methodology .tooltip-popup {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-hover);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    width: 280px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    z-index: 50;
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+    font-weight: 400;
+}
+.benchmark-methodology .tooltip-popup::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--border-light);
+}
+.benchmark-methodology:hover .tooltip-popup,
+.benchmark-methodology:focus-within .tooltip-popup {
+    display: block;
+}
+.benchmark-methodology .tooltip-popup strong {
+    color: var(--text);
+}
+
 /* ── Benchmark bar charts ── */
 .benchmark-group { margin-bottom: 2rem; }
 .benchmark-title { font-family: var(--font-heading); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.8rem; color: var(--text); }
@@ -659,6 +725,37 @@ footer.page-footer {
   .pricing-grid { grid-template-columns: 1fr; }
   .landing-hero h1 { font-size: 2rem; }
   .landing-hero { padding: 3rem 1rem 2rem; }
+}
+
+@media (max-width: 400px) {
+  .glass-nav { flex-wrap: wrap; gap: 0.4rem; }
+  .glass-nav .nav-links { gap: 0.5rem; flex-wrap: wrap; }
+  .glass-nav .nav-links a { font-size: 0.78rem; }
+  .container { padding: 0.75rem; }
+  .landing-hero h1 { font-size: 1.6rem; }
+  .landing-hero p { font-size: 0.95rem; }
+  .landing-hero { padding: 2rem 0.5rem 1.5rem; }
+  .landing-metrics { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .landing-metric { padding: 1.2rem; }
+  .landing-metric .metric-number { font-size: 1.8rem; }
+  .benchmark-label { width: 80px; font-size: 0.72rem; }
+  .benchmark-bar { font-size: 0.65rem; padding-left: 6px; }
+  .compare-table { font-size: 0.78rem; }
+  .compare-table th,
+  .compare-table td { padding: 0.5rem 0.6rem; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature-hero h1 { font-size: 1.5rem; }
+  .feature-hero { padding: 2rem 0.5rem 1rem; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .stat-number { font-size: 1.4rem; }
+  .pricing-card { padding: 1.2rem 1rem; }
+  .pricing-card .price { font-size: 2rem; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.2rem; }
+  .benchmark-methodology .tooltip-popup { width: 220px; left: auto; right: 0; transform: none; }
+  .benchmark-methodology .tooltip-popup::after { left: auto; right: 10px; }
+  .terminal-demo { font-size: 0.72rem; }
+  .terminal-demo .term-body { padding: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

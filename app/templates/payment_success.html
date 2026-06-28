@@ -6,6 +6,9 @@
     <h2>Welcome to {{ user.tier|capitalize }}!</h2>
     <p>Your account has been upgraded. You now have access to all {{ user.tier }} features.</p>
     <a href="/" class="btn btn-primary mt-1">Go to Dashboard</a>
+    {% elif user and not upgraded and error %}
+    <div class="alert alert-error">{{ error }}</div>
+    <a href="/" class="btn btn-primary mt-1">Go to Dashboard</a>
     {% elif user and not upgraded %}
     <h2>Payment Received</h2>
     <p>Your payment was successful. Your account is being upgraded — this may take a moment.</p>

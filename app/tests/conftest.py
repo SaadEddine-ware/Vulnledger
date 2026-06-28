@@ -1,4 +1,5 @@
 import os, tempfile, pytest
+from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from fastapi import Depends
@@ -15,6 +16,33 @@ os.environ["STRIPE_PRICE_PRO"] = ""
 os.environ["STRIPE_PRICE_TEAM"] = ""
 os.environ["STRIPE_PRICE_ENTERPRISE"] = ""
 os.environ["STRIPE_WEBHOOK_SECRET"] = ""
+
+TEST_UPLOAD_DIR = Path("/tmp/vulnledger-test-uploads")
+os.environ["VULNLEDGER_UPLOAD_DIR"] = str(TEST_UPLOAD_DIR)
+TEST_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def user_upload_dir(user_id: int) -> Path:
+    """Return the scoped upload directory for a test user, creating it if needed."""
+    d = TEST_UPLOAD_DIR / str(user_id)
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+# Pre-create upload dirs for common test user IDs (test DBs use auto-increment starting at 1)
+for _uid in range(1, 21):
+    user_upload_dir(_uid)
+
+
+def make_test_path(user_id: int, name: str = "test-path") -> str:
+    """Create an existing path within a user's upload directory and return it."""
+    p = user_upload_dir(user_id) / name
+    if name.endswith("nonexistent"):
+        return str(p)
+    p.mkdir(parents=True, exist_ok=True)
+    # Create a marker file so the directory is "not empty" for syft-like purposes
+    (p / ".vulnledger-test").touch(exist_ok=True)
+    return str(p)
 
 from app.database import Base, get_db, User, Project, Scan, Vulnerability, ScanSchedule, AlertConfig, AlertDigest, Policy, Team, TeamMember, AuditLog, CustomRole, ApiKey, DataRetention, PasswordResetToken
 from app.main import app
@@ -52,8 +80,8 @@ def db_session(db_engine):
 @pytest.fixture(scope="function", autouse=True)
 def reset_rate_limiters():
     """Clear in-memory rate limiter state between tests."""
-    from app.main import login_limiter, register_limiter, scan_limiter, webhook_limiter, apikey_limiter
-    for limiter in [login_limiter, register_limiter, scan_limiter, webhook_limiter, apikey_limiter]:
+    from app.main import login_limiter, register_limiter, forgot_limiter, scan_limiter, webhook_limiter, apikey_limiter
+    for limiter in [login_limiter, register_limiter, forgot_limiter, scan_limiter, webhook_limiter, apikey_limiter]:
         limiter.reset()
 
 

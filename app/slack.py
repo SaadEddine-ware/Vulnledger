@@ -45,6 +45,6 @@ def send_slack_alert(webhook_url: str, project_name: str, vuln_count: int, proje
         return False
 
 
-def send_slack_digest(webhook_url: str, project_name: str, cve_count: int, severity: str) -> bool:
+def send_slack_digest(webhook_url: str, project_name: str, cve_count: int, severity: str, base_url: str = "") -> bool:
     """Send a digest alert to Slack."""
-    return send_slack_alert(webhook_url, project_name, cve_count, "", severity)
+    return send_slack_alert(webhook_url, project_name, cve_count, base_url, severity)

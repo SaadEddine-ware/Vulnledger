@@ -1,4 +1,5 @@
 import os
+from html import escape
 
 SENDGRID_API_KEY = os.environ.get("SENDGRID_API_KEY", "")
 FROM_EMAIL = os.environ.get("VULNLEDGER_EMAIL", "alerts@vulnledger.dev")
@@ -28,12 +29,14 @@ def send_email(to_email: str, subject: str, content: str) -> bool:
 
 
 def send_critical_vuln_alert(email: str, project_name: str, vuln_count: int, project_url: str) -> bool:
-    subject = f"[VulnLedger] {vuln_count} critical vulns found in {project_name}"
+    safe_name = escape(project_name)
+    safe_url = escape(project_url)
+    subject = f"[VulnLedger] {vuln_count} critical vulns found in {safe_name}"
     content = f"""
     <h2>Critical Vulnerabilities Found</h2>
-    <p>Your project <strong>{project_name}</strong> has <strong>{vuln_count}</strong>
+    <p>Your project <strong>{safe_name}</strong> has <strong>{vuln_count}</strong>
     new critical vulnerabilities that need attention.</p>
-    <p><a href="{project_url}" style="background: #d32f2f; color: white; padding: 10px 20px;
+    <p><a href="{safe_url}" style="background: #d32f2f; color: white; padding: 10px 20px;
     text-decoration: none; border-radius: 4px;">View in Dashboard</a></p>
     <hr>
     <p style="color: #888; font-size: 0.8em;">VulnLedger - SBOM Compliance</p>

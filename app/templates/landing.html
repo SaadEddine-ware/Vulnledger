@@ -47,19 +47,19 @@
 
 <div class="landing-metrics">
     <div class="landing-metric">
-        <div class="metric-number" data-count="20">0+</div>
+        <div class="metric-number" data-count="20">20+</div>
         <div class="metric-label">Ecosystems Supported</div>
     </div>
     <div class="landing-metric">
-        <div class="metric-number" data-count="3">0s</div>
+        <div class="metric-number" data-count="3">&lt;3s</div>
         <div class="metric-label">Typical Scan Time</div>
     </div>
     <div class="landing-metric">
-        <div class="metric-number" data-count="100">0%</div>
+        <div class="metric-number" data-count="100">100%</div>
         <div class="metric-label">Open Source CLI</div>
     </div>
     <div class="landing-metric">
-        <div class="metric-number" data-count="3">0</div>
+        <div class="metric-number" data-count="3">3</div>
         <div class="metric-label">Compliance Frameworks</div>
     </div>
 </div>
@@ -110,8 +110,19 @@
 </div>
 
 <div class="scroll-anim">
-    <h2 class="text-center mt-2">Performance benchmark</h2>
-    <p class="text-center" style="max-width:500px;margin:0 auto 2rem;">How VulnLedger compares to other SBOM tools</p>
+    <h2 class="text-center mt-2">
+        Performance benchmark
+        <span class="benchmark-methodology" tabindex="0" style="vertical-align:middle;">
+            <span class="info-icon">?</span>
+            <span class="tooltip-popup">
+                <strong>Methodology:</strong> Scan speed measured on Hetzner CX23 (4GB RAM, Ubuntu 24.04) with a Node.js project of ~500 npm dependencies. Cost benchmark uses published list prices for a team of 10.<br>
+                <strong>Date:</strong> June 2026<br>
+                <strong>VulnLedger:</strong> Measured in-house using syft + OSV.dev batch API. Team price: $29/month.<br>
+                <strong>Competitors:</strong> Snyk and Anchore figures from official pricing pages and published benchmarks. Dependency-Track is free open source (hosting cost estimated).
+            </span>
+        </span>
+    </h2>
+    <p class="text-center" style="max-width:500px;margin:0 auto 2rem;">How VulnLedger compares to other SBOM tools — based on published data and our own testing. Your results may vary.</p>
 
     <div class="project-grid">
         <div class="glass-card">
@@ -142,19 +153,19 @@
             <div class="benchmark-group">
                 <div class="benchmark-row">
                     <div class="benchmark-label">VulnLedger</div>
-                    <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:10%;">$29</div></div>
+                    <div class="benchmark-bar-wrap"><div class="benchmark-bar vulnledger" style="width:10%;">${{ plans.team.price_monthly }}</div></div>
                 </div>
                 <div class="benchmark-row">
                     <div class="benchmark-label">Snyk</div>
-                    <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:45%;">$228</div></div>
+                    <div class="benchmark-bar-wrap"><div class="benchmark-bar snyk" style="width:45%;">${{ competitor_prices.snyk_team }}</div></div>
                 </div>
                 <div class="benchmark-row">
                     <div class="benchmark-label">Anchore</div>
-                    <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:95%;">~$500</div></div>
+                    <div class="benchmark-bar-wrap"><div class="benchmark-bar anchore" style="width:95%;">~${{ competitor_prices.anchore_ent }}</div></div>
                 </div>
                 <div class="benchmark-row">
                     <div class="benchmark-label">Dep-Track</div>
-                    <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:15%;">~$25*</div></div>
+                    <div class="benchmark-bar-wrap"><div class="benchmark-bar dtrack" style="width:15%;">~${{ competitor_prices.dep_track }}*</div></div>
                 </div>
             </div>
             <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.3rem;">* Free but requires self-hosting</p>
@@ -165,10 +176,14 @@
 <div class="scroll-anim text-center section">
     <h2>Pricing</h2>
     <div class="pricing-grid" style="margin-top:1.5rem;">
-        <div class="pricing-card"><h4>Free</h4><div class="price">$0</div><div class="price-label">CLI tool &middot; Local scans &middot; Open source</div><a href="/register" class="btn btn-primary mt-1">Get Started</a></div>
-        <div class="pricing-card highlight"><h4>Pro</h4><div class="price">$19</div><div class="price-label">/month &middot; Unlimited projects &middot; Dashboard &middot; Monitoring &middot; Alerts</div><a href="/register" class="btn btn-primary mt-1">Subscribe</a></div>
-        <div class="pricing-card"><h4>Team</h4><div class="price">$29</div><div class="price-label">/month &middot; 20 members &middot; Slack &middot; VEX &middot; Shared dashboards</div><a href="/register" class="btn btn-primary mt-1">Subscribe</a></div>
-        <div class="pricing-card"><h4>Enterprise</h4><div class="price">$99</div><div class="price-label">/month &middot; Unlimited &middot; SSO &middot; On-prem &middot; Phone support</div><a href="/register" class="btn btn-primary mt-1">Contact Us</a></div>
+        {% for key, plan in plans.items() %}
+        <div class="pricing-card{% if plan.highlight %} highlight{% endif %}">
+            <h4>{{ plan.name }}</h4>
+            <div class="price">{% if plan.price_monthly == 0 %}Free{% else %}${{ plan.price_monthly }}{% endif %}</div>
+            <div class="price-label">{{ plan.label_monthly }} &middot; {% for f in plan.features[:3] %}{{ f }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</div>
+            <a href="/register" class="btn btn-primary mt-1">{{ "Contact Us" if key == "enterprise" else ("Subscribe" if plan.price_monthly > 0 else "Get Started") }}</a>
+        </div>
+        {% endfor %}
     </div>
     <p style="margin-top:2rem;"><a href="/compare" class="btn">See full comparison &rarr;</a></p>
 </div>
@@ -182,36 +197,12 @@
     var countObserver = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
             if (entry.isIntersecting) {
-                var metric = entry.target;
-                var numEl = metric.querySelector('.metric-number');
-                var target = parseInt(numEl.getAttribute('data-count')) || 0;
-                var suffix = numEl.textContent.replace(/[\d]/g, '');
-                if (numEl.getAttribute('data-count') === '100') {
-                    numEl.textContent = '100%';
-                } else if (numEl.getAttribute('data-count') === '3' && numEl.textContent.includes('s')) {
-                    numEl.textContent = '<3s';
-                } else if (target >= 10) {
-                    animateCount(numEl, target, suffix);
-                }
-                countObserver.unobserve(metric);
+                entry.target.classList.add('visible');
+                countObserver.unobserve(entry.target);
             }
         });
     }, { threshold: 0.5 });
-
     metrics.forEach(function(m) { countObserver.observe(m); });
-
-    function animateCount(el, target, suffix) {
-        var current = 0;
-        var step = Math.max(1, Math.floor(target / 30));
-        var interval = setInterval(function() {
-            current += step;
-            if (current >= target) {
-                current = target;
-                clearInterval(interval);
-            }
-            el.textContent = current + suffix;
-        }, 40);
-    }
 })();
 </script>
 {% endblock %}

@@ -1566,35 +1566,15 @@ async def create_project(
     return RedirectResponse(url=f"/projects/{project.id}", status_code=303)
 
 
-@app.get("/api/projects/{project_id}/scan")
-async def trigger_scan(
-    project_id: int,
-    user: User = Depends(require_user),
-    db: Session = Depends(get_db),
-    _: None = Depends(scan_limiter),
-):
-    project = _resolve_project(db, project_id, user.id)
-    if project.team_id:
-        _check_team_member(db, project.team_id, user.id, roles=["admin", "member"])
-    if not project.local_path:
-        raise HTTPException(status_code=400, detail="No local path set")
-
-    if user.tier == "free":
-        recent_scans = db.query(Scan).filter(
-            Scan.user_id == user.id,
-            Scan.created_at >= datetime.now(timezone.utc) - timedelta(hours=24),
-        ).count()
-        if recent_scans >= 5:
-            raise HTTPException(status_code=429, detail="Free tier limited to 5 scans/day. Upgrade to Pro.")
-
-    resolved = validate_project_path(project.local_path, user.id, require_exists=True)
-
-    scan = Scan(project_id=project_id, user_id=user.id, status="running")
-    db.add(scan)
-    db.commit()
-    db.refresh(scan)
-
+async def _run_scan_background(scan_id: int, project_id: int, resolved: str, user: User, db_factory):
+    """Run scan in background, update DB when done."""
+    db = db_factory()
     try:
+        scan = db.query(Scan).filter(Scan.id == scan_id).first()
+        project = db.query(Project).filter(Project.id == project_id).first()
+        if not scan or not project:
+            return
+
         result = await asyncio.to_thread(scan_project, resolved)
         if result.get("error"):
             scan.status = "failed"
@@ -1629,7 +1609,6 @@ async def trigger_scan(
             project.updated_at = datetime.now(timezone.utc)
         db.commit()
 
-        # ── Configurable alerts ──
         if scan.status == "completed" and user.email:
             alert_config = db.query(AlertConfig).filter(AlertConfig.user_id == user.id).first()
             if alert_config and alert_config.enabled:
@@ -1651,13 +1630,10 @@ async def trigger_scan(
                         for sev in ["critical", "high", "medium", "low"]
                         if severity_order.get(sev, 0) >= min_level
                     )
-
-                    # ── Instant: send email + Slack ──
                     if alert_config.digest == "instant":
                         if user.email:
                             send_critical_vuln_alert(
-                                email=user.email,
-                                project_name=project.name,
+                                email=user.email, project_name=project.name,
                                 vuln_count=total_found,
                                 project_url=f"{BASE_URL}/projects/{project.id}",
                             )
@@ -1665,28 +1641,22 @@ async def trigger_scan(
                             from .slack import send_slack_alert
                             send_slack_alert(
                                 webhook_url=alert_config.slack_webhook_url,
-                                project_name=project.name,
-                                vuln_count=total_found,
+                                project_name=project.name, vuln_count=total_found,
                                 project_url=f"{BASE_URL}/projects/{project.id}",
                                 severity=max_sev,
                             )
-                    # ── Digest: queue for email + Slack ──
                     else:
                         digest = AlertDigest(
-                            user_id=user.id,
-                            project_id=project.id,
-                            scan_id=scan.id,
-                            severity=max_sev,
+                            user_id=user.id, project_id=project.id,
+                            scan_id=scan.id, severity=max_sev,
                             cve_count=scan.total_vulnerabilities or 0,
                         )
                         db.add(digest)
                         db.commit()
 
-        # ── Policy evaluation ──
         if scan.status == "completed":
             policies = db.query(Policy).filter(
-                Policy.user_id == user.id,
-                Policy.enabled == 1,
+                Policy.user_id == user.id, Policy.enabled == 1,
             ).all()
             for p in policies:
                 sev = p.conditions.get("severity", "critical")
@@ -1703,12 +1673,50 @@ async def trigger_scan(
                         )
         analytics.track_scan(str(user.id), project_id, scan.status, scan.total_vulnerabilities or 0)
     except Exception as e:
-        scan.status = "failed"
-        scan.error_message = str(e)[:500]
-        db.commit()
-        analytics.track_scan(str(user.id), project_id, "failed", 0)
+        try:
+            scan = db.query(Scan).filter(Scan.id == scan_id).first()
+            if scan:
+                scan.status = "failed"
+                scan.error_message = str(e)[:500]
+                db.commit()
+            analytics.track_scan(str(user.id), project_id, "failed", 0)
+        except Exception:
+            pass
+    finally:
+        db.close()
 
-    return RedirectResponse(url=f"/projects/{project_id}", status_code=303)
+
+@app.get("/api/projects/{project_id}/scan")
+async def trigger_scan(
+    project_id: int,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+    _: None = Depends(scan_limiter),
+):
+    project = _resolve_project(db, project_id, user.id)
+    if project.team_id:
+        _check_team_member(db, project.team_id, user.id, roles=["admin", "member"])
+    if not project.local_path:
+        return JSONResponse({"error": "No local path set"}, status_code=400)
+
+    if user.tier == "free":
+        recent_scans = db.query(Scan).filter(
+            Scan.user_id == user.id,
+            Scan.created_at >= datetime.now(timezone.utc) - timedelta(hours=24),
+        ).count()
+        if recent_scans >= 5:
+            return JSONResponse({"error": "Free tier limited to 5 scans/day"}, status_code=429)
+
+    resolved = validate_project_path(project.local_path, user.id, require_exists=True)
+
+    scan = Scan(project_id=project_id, user_id=user.id, status="running")
+    db.add(scan)
+    db.commit()
+    db.refresh(scan)
+
+    asyncio.create_task(_run_scan_background(scan.id, project_id, resolved, user, SessionLocal))
+
+    return JSONResponse({"scan_id": scan.id, "status": "running"})
 
 
 @app.post("/api/projects/{project_id}/set-path")

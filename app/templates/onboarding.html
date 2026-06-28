@@ -78,18 +78,34 @@ document.body.addEventListener('htmx:afterSwap', function(evt) {
 });
 
 function runScan() {
-  if (!_projectId) return;
+  if (!_projectId) return false;
   var btn = document.getElementById('scan-btn');
+  var result = document.getElementById('scan-result');
   btn.textContent = 'Scanning...';
   btn.style.opacity = '0.5';
-  fetch('/api/projects/' + _projectId + '/scan', { redirect: 'follow' })
-    .then(function(r) { return r.text(); })
-    .then(function() {
-      document.getElementById('scan-result').innerHTML =
-        '<div style="color:#22c55e;">✓ Scan complete!</div>' +
+  btn.style.pointerEvents = 'none';
+  result.innerHTML = '<div style="color:#888;">Scan started — this may take a minute...</div>';
+  fetch('/api/projects/' + _projectId + '/scan')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) {
+        result.innerHTML = '<div style="color:#f44336;">✗ ' + data.error + '</div>';
+        btn.textContent = 'Retry Scan';
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+        return;
+      }
+      result.innerHTML = '<div style="color:#22c55e;">✓ Scan finished!</div>' +
         '<form action="/onboarding/complete" method="post" style="margin-top:1rem;">' +
         '<button type="submit" class="btn btn-primary">Go to Dashboard &rarr;</button></form>';
+    })
+    .catch(function(err) {
+      result.innerHTML = '<div style="color:#f44336;">✗ Scan request failed — try again</div>';
+      btn.textContent = 'Retry';
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = 'auto';
     });
+  return false;
 }
 </script>
 {% endblock %}

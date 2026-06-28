@@ -15,7 +15,8 @@ class RateLimiter:
         self._requests.clear()
 
     async def __call__(self, request: Request):
-        ip = request.client.host if request.client else "unknown"
+        forwarded = request.headers.get("X-Forwarded-For", "")
+        ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
         now = time.time()
         cutoff = now - self.window_seconds
         timestamps = self._requests[ip]

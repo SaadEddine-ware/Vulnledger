@@ -1,5 +1,6 @@
 import pytest
 from app.database import User, ScanSchedule, Scan, AlertConfig, AlertDigest, Policy
+from .conftest import make_test_path
 
 
 def _login(client, email="mon_test@example.com", password="secret123"):
@@ -117,7 +118,7 @@ class TestAlerts:
     def test_instant_alert_queues_digest(self, client, db_session):
         _login(client, email="alert_digest@example.com")
         user = db_session.query(User).filter(User.email == "alert_digest@example.com").first()
-        client.post("/api/projects", data={"name": "digest-test", "local_path": "/tmp"}, follow_redirects=False)
+        client.post("/api/projects", data={"name": "digest-test", "local_path": make_test_path(1, "digest")}, follow_redirects=False)
         client.post("/alerts/settings", data={
             "enabled": 1, "min_severity": "low", "digest": "daily",
             "slack_webhook_url": ""
@@ -133,7 +134,7 @@ class TestAlerts:
     def test_alert_disabled_no_digest(self, client, db_session):
         _login(client, email="alert_off@example.com")
         user = db_session.query(User).filter(User.email == "alert_off@example.com").first()
-        client.post("/api/projects", data={"name": "no-alert", "local_path": "/tmp"}, follow_redirects=False)
+        client.post("/api/projects", data={"name": "no-alert", "local_path": make_test_path(1, "no-alert")}, follow_redirects=False)
         client.post("/alerts/settings", data={
             "enabled": 0, "min_severity": "low", "digest": "daily",
             "slack_webhook_url": ""

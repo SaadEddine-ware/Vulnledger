@@ -7,56 +7,13 @@
 </div>
 
 <div class="feature-grid anim-stagger">
-    <a href="/features/continuous-monitoring" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
-        <h3>Continuous Monitoring</h3>
-        <p>24/7 vulnerability monitoring. Automatic re-scans when new CVEs are published.</p>
+    {% for feat in features %}
+    <a href="/features/{{ feat.id }}" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="{{ feat.icon }}"/></svg></span>
+        <h3>{{ feat.name }}</h3>
+        <p>{{ feat.description }}</p>
     </a>
-    <a href="/features/dashboard-analytics" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></span>
-        <h3>Dashboard &amp; Analytics</h3>
-        <p>Visual dashboards with vulnerability trends, project health, and team-wide metrics.</p>
-    </a>
-    <a href="/features/alerts-notifications" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
-        <h3>Alerts &amp; Notifications</h3>
-        <p>Real-time email and Slack alerts when critical vulnerabilities are discovered.</p>
-    </a>
-    <a href="/features/team-collaboration" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-        <h3>Team Collaboration</h3>
-        <p>Shared dashboards, team invites, and role-based access for your entire org.</p>
-    </a>
-    <a href="/features/vex-management" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg></span>
-        <h3>VEX Management</h3>
-        <p>Triage false positives, add remediation notes, and generate VEX documents for auditors.</p>
-    </a>
-    <a href="/features/policy-engine" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-        <h3>Policy Engine</h3>
-        <p>Define custom rules: fail builds, block deployments, enforce compliance gates.</p>
-    </a>
-    <a href="/features/ci-cd-integration" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
-        <h3>CI/CD Integration</h3>
-        <p>Native GitHub Actions, GitLab CI, and Jenkins plugins. One-click setup.</p>
-    </a>
-    <a href="/features/api-integrations" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><path d="M6 6h.01M6 18h.01"/></svg></span>
-        <h3>API &amp; Integrations</h3>
-        <p>REST API, webhooks, Jira, Slack, PagerDuty — connect your toolchain.</p>
-    </a>
-    <a href="/features/enterprise-security" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-        <h3>Enterprise Security</h3>
-        <p>SSO/SAML, RBAC, audit logs, and on-prem deployment for regulated industries.</p>
-    </a>
-    <a href="/features/compliance-reports" class="glass-card card-3d" style="text-decoration:none;color:inherit;">
-        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-        <h3>Compliance Reports</h3>
-        <p>Auditor-ready reports for EU CRA, US EO 14028, FDA, and NIST SSDF.</p>
-    </a>
+    {% endfor %}
 </div>
 
 <div class="scroll-anim" style="text-align:center;padding:3rem 0;">

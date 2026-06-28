@@ -1,5 +1,6 @@
 import pytest
 from app.database import User
+from .conftest import make_test_path
 
 
 def _login(client, email="proj_test@example.com", password="secret123"):
@@ -10,8 +11,9 @@ def _login(client, email="proj_test@example.com", password="secret123"):
 class TestProjects:
     def test_create_project(self, client):
         _login(client)
+        p = make_test_path(1, "create-path")
         resp = client.post("/api/projects", data={
-            "name": "my-app", "repo_url": "", "description": "test", "local_path": "/tmp"
+            "name": "my-app", "repo_url": "", "description": "test", "local_path": p
         }, follow_redirects=False)
         assert resp.status_code == 303
 
@@ -75,7 +77,8 @@ class TestProjects:
     def test_set_local_path(self, client):
         _login(client)
         client.post("/api/projects", data={"name": "path-test"}, follow_redirects=False)
-        resp = client.post("/api/projects/1/set-path", data={"local_path": "/home/test/proj"}, follow_redirects=False)
+        p = make_test_path(1, "set-path-dir")
+        resp = client.post("/api/projects/1/set-path", data={"local_path": p}, follow_redirects=False)
         assert resp.status_code == 303
 
     def test_set_local_path_nonexistent_project(self, client):
@@ -102,8 +105,9 @@ class TestProjects:
         user = db_session.query(User).filter(User.email == "cleanup@example.com").first()
         user.tier = "pro"
         db_session.commit()
+        p = make_test_path(user.id, "cleanup-path")
         client.post("/api/projects", data={
-            "name": "cleanup-test", "local_path": "/tmp"
+            "name": "cleanup-test", "local_path": p
         }, follow_redirects=False)
         scan = Scan(project_id=1, user_id=user.id, status="completed")
         db_session.add(scan)

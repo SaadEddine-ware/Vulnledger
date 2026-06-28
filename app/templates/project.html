@@ -4,13 +4,32 @@
 <div class="flex flex-between flex-wrap gap-1 mb-2">
     <h1 style="margin:0;">{{ project.name }}</h1>
     <div class="flex gap-1">
-        <a href="/api/projects/{{ project.id }}/scan" class="btn btn-primary">Run Scan</a>
+        <button class="btn btn-primary" id="scan-btn" onclick="return triggerScan({{ project.id }})">Run Scan</button>
         {% if latest_scan and latest_scan.sbom_json %}
         <a href="/api/projects/{{ project.id }}/sbom" class="btn">Download SBOM</a>
         {% endif %}
         <a href="/api/projects/{{ project.id }}/export" class="btn">Export CSV</a>
     </div>
 </div>
+{% if latest_scan and latest_scan.status == "running" %}
+<script>setTimeout(function(){ location.reload(); }, 5000);</script>
+{% endif %}
+<script>
+function triggerScan(pid) {
+  var btn = document.getElementById('scan-btn');
+  btn.disabled = true;
+  btn.textContent = 'Scanning...';
+  fetch('/api/projects/' + pid + '/scan')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.error) { alert(d.error); btn.disabled = false; btn.textContent = 'Run Scan'; return; }
+      btn.textContent = 'Scan started — auto-refreshing...';
+      setTimeout(function(){ location.reload(); }, 2000);
+    })
+    .catch(function() { alert('Scan request failed'); btn.disabled = false; btn.textContent = 'Run Scan'; });
+  return false;
+}
+</script>
 
 <div class="stat-grid anim-stagger">
     <div class="stat-card">

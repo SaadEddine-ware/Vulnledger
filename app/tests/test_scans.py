@@ -1,5 +1,6 @@
 import pytest
 from app.database import User, Scan
+from .conftest import make_test_path
 
 
 def _login(client, email="scan_test@example.com", password="secret123"):
@@ -17,14 +18,16 @@ class TestScans:
 
     def test_trigger_scan_invalid_path(self, client):
         _login(client)
-        client.post("/api/projects", data={"name": "bad-path", "local_path": "/nonexistent/path"}, follow_redirects=False)
+        p = make_test_path(1, "nonexistent")
+        client.post("/api/projects", data={"name": "bad-path", "local_path": p}, follow_redirects=False)
         resp = client.get("/api/projects/1/scan", follow_redirects=False)
         assert resp.status_code == 400
         assert "does not exist" in resp.text
 
     def test_trigger_scan_valid_path(self, client):
         _login(client)
-        client.post("/api/projects", data={"name": "good-path", "local_path": "/tmp"}, follow_redirects=False)
+        p = make_test_path(1, "scan-valid")
+        client.post("/api/projects", data={"name": "good-path", "local_path": p}, follow_redirects=False)
         resp = client.get("/api/projects/1/scan", follow_redirects=False)
         assert resp.status_code == 303
 
@@ -38,7 +41,8 @@ class TestScans:
         db_session.add(other)
         db_session.commit()
         from app.database import Project
-        proj = Project(name="other-scope", user_id=other.id, local_path="/tmp")
+        p2 = make_test_path(other.id, "other-path")
+        proj = Project(name="other-scope", user_id=other.id, local_path=p2)
         db_session.add(proj)
         db_session.commit()
         _login(client, email="scanner@example.com")
@@ -47,7 +51,8 @@ class TestScans:
 
     def test_free_user_scan_limit(self, client, db_session):
         _login(client, email="free_scan@example.com")
-        client.post("/api/projects", data={"name": "limited", "local_path": "/tmp"}, follow_redirects=False)
+        p = make_test_path(1, "scan-limit")
+        client.post("/api/projects", data={"name": "limited", "local_path": p}, follow_redirects=False)
         user = db_session.query(User).filter(User.email == "free_scan@example.com").first()
         from datetime import datetime, timezone, timedelta
         for i in range(5):
@@ -63,14 +68,16 @@ class TestScans:
         user = db_session.query(User).filter(User.email == "pro_scan@example.com").first()
         user.tier = "pro"
         db_session.commit()
-        client.post("/api/projects", data={"name": "unlimited", "local_path": "/tmp"}, follow_redirects=False)
+        p = make_test_path(user.id, "scan-pro")
+        client.post("/api/projects", data={"name": "unlimited", "local_path": p}, follow_redirects=False)
         for _ in range(6):
             resp = client.get("/api/projects/1/scan", follow_redirects=False)
             assert resp.status_code == 303
 
     def test_scan_creates_scan_record(self, client, db_session):
         _login(client, email="scan_record@example.com")
-        client.post("/api/projects", data={"name": "recorded", "local_path": "/tmp"}, follow_redirects=False)
+        p = make_test_path(1, "scan-record")
+        client.post("/api/projects", data={"name": "recorded", "local_path": p}, follow_redirects=False)
         client.get("/api/projects/1/scan")
         scan = db_session.query(Scan).filter(Scan.project_id == 1).first()
         assert scan is not None
@@ -78,7 +85,8 @@ class TestScans:
 
     def test_project_detail_shows_scans(self, client):
         _login(client)
-        client.post("/api/projects", data={"name": "detail", "local_path": "/tmp"}, follow_redirects=False)
+        p = make_test_path(1, "scan-detail")
+        client.post("/api/projects", data={"name": "detail", "local_path": p}, follow_redirects=False)
         client.get("/api/projects/1/scan")
         resp = client.get("/projects/1")
         assert resp.status_code == 200

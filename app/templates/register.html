@@ -15,7 +15,8 @@
         </div>
         <div class="form-group">
             <label class="form-label" for="password">Password</label>
-            <input class="form-input" type="password" id="password" name="password" placeholder="Create a password" required>
+            <input class="form-input" type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+            <small style="color:var(--text-muted);font-size:0.75rem;display:block;margin-top:0.3rem;">At least 6 characters. Use a strong, unique password.</small>
         </div>
         <button class="btn btn-primary" type="submit" style="width:100%;">Create Account</button>
     </form>

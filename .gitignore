@@ -26,3 +26,13 @@ node_modules/
 package-lock.json
 package.json
 .opencode/
+
+PROGRESS.txt
+pentest_report.md
+pentest_runner.py
+setup_pentest.py
+
+# Web app (private repo only)
+app/
+alembic/
+alembic.ini

@@ -97,6 +97,41 @@ function triggerScan(pid) {
     </form>
 
     <hr>
+    <div class="card-header">Upload ZIP & Scan</div>
+    <p style="font-size:0.85rem;">Drag & drop a .zip of your project to scan it directly.</p>
+    <div class="drop-zone" id="drop-zone" style="border:2px dashed rgba(255,255,255,0.2);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color 0.3s;" onclick="document.getElementById('zip-input').click()">
+        <div id="drop-text" style="color:var(--text-muted);">Drop .zip here or click to select</div>
+        <input type="file" id="zip-input" accept=".zip" style="display:none;" onchange="uploadZip(this.files[0], {{ project.id }})">
+    </div>
+    <div id="zip-status" style="margin-top:0.5rem;font-size:0.85rem;"></div>
+
+    <style>
+    .drop-zone.drag-over { border-color: #22c55e !important; background: rgba(34,197,94,0.06); }
+    </style>
+    <script>
+    var pdz = document.getElementById('drop-zone');
+    pdz.addEventListener('dragover', function(e) { e.preventDefault(); pdz.classList.add('drag-over'); });
+    pdz.addEventListener('dragleave', function() { pdz.classList.remove('drag-over'); });
+    pdz.addEventListener('drop', function(e) { e.preventDefault(); pdz.classList.remove('drag-over'); uploadZip(e.dataTransfer.files[0], {{ project.id }}); });
+
+    function uploadZip(file, pid) {
+      if (!file || !file.name.endsWith('.zip')) { document.getElementById('zip-status').innerHTML = '<span style="color:var(--destructive);">Only .zip files</span>'; return; }
+      var status = document.getElementById('zip-status');
+      status.innerHTML = '<span style="color:#888;">Uploading ' + file.name + '...</span>';
+      var form = new FormData();
+      form.append('file', file);
+      fetch('/api/projects/' + pid + '/upload-scan', { method: 'POST', body: form })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.error) { status.innerHTML = '<span style="color:var(--destructive);">✗ ' + d.error + '</span>'; return; }
+          status.innerHTML = '<span style="color:#22c55e;">✓ Uploaded — scanning...</span>';
+          pollScan(pid, d.scan_id);
+        })
+        .catch(function() { status.innerHTML = '<span style="color:var(--destructive);">✗ Upload failed</span>'; });
+    }
+    </script>
+
+    <hr>
     <div class="flex gap-1" style="margin-top:0.8rem;">
         <form action="/api/projects/{{ project.id }}/delete" method="post" onsubmit="return confirm('Delete this project and all its scans? This cannot be undone.');">
             <button class="btn btn-sm" style="background:var(--destructive);color:#fff;">Delete Project</button>

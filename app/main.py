@@ -1,5 +1,5 @@
 import asyncio
-from fastapi import FastAPI, Depends, HTTPException, Request, Form
+from fastapi import FastAPI, Depends, HTTPException, Request, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -1590,9 +1590,13 @@ async def _resolve_scan_target(project, user_id) -> str:
     return validate_project_path(project.local_path, user_id, require_exists=True)
 
 
-async def _run_scan_background(scan_id: int, project_id: int, user: User, db_factory):
-    """Run scan in background, update DB when done."""
-    tmp_cleanup = None
+async def _run_scan_background(scan_id: int, project_id: int, user: User, db_factory, scan_path: str = None, cleanup_path: str = None):
+    """Run scan in background, update DB when done.
+
+    If scan_path is provided, use it directly (uploaded zip).
+    Otherwise resolve via git clone or local_path.
+    cleanup_path is removed after scan (temp dir from zip or git clone).
+    """
     db = db_factory()
     try:
         scan = db.query(Scan).filter(Scan.id == scan_id).first()
@@ -1601,7 +1605,10 @@ async def _run_scan_background(scan_id: int, project_id: int, user: User, db_fac
             db.close()
             return
 
-        scan_path = await _resolve_scan_target(project, user.id)
+        if scan_path is None:
+            scan_path = await _resolve_scan_target(project, user.id)
+        if cleanup_path is None and project.repo_url:
+            cleanup_path = str(Path(scan_path).parent.parent) if scan_path else None
         result = await asyncio.to_thread(scan_project, scan_path)
         if result.get("error"):
             scan.status = "failed"
@@ -1711,6 +1718,9 @@ async def _run_scan_background(scan_id: int, project_id: int, user: User, db_fac
             pass
     finally:
         db.close()
+        if cleanup_path:
+            import shutil
+            shutil.rmtree(cleanup_path, ignore_errors=True)
 
 
 @app.get("/api/projects/{project_id}/scan")
@@ -1798,6 +1808,47 @@ async def set_repo_url(
     project.repo_url = repo_url
     db.commit()
     return RedirectResponse(url=f"/projects/{project_id}", status_code=303)
+
+
+UPLOAD_MAX_SIZE = 50 * 1024 * 1024  # 50 MB
+
+
+@app.post("/api/projects/{project_id}/upload-scan")
+async def upload_and_scan(
+    project_id: int,
+    file: UploadFile = File(...),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+    _: None = Depends(scan_limiter),
+):
+    project = _resolve_project(db, project_id, user.id)
+    if not file.filename or not file.filename.endswith(".zip"):
+        return JSONResponse({"error": "Only .zip files accepted"}, status_code=400)
+
+    content = await file.read()
+    if len(content) > UPLOAD_MAX_SIZE:
+        return JSONResponse({"error": "File too large (max 50 MB)"}, status_code=400)
+
+    import zipfile, tempfile, shutil, uuid
+
+    scan_dir = Path(tempfile.gettempdir()) / "vulnledger_uploads" / str(uuid.uuid4())
+    scan_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as zf:
+            zf.extractall(str(scan_dir))
+    except zipfile.BadZipFile:
+        shutil.rmtree(str(scan_dir), ignore_errors=True)
+        return JSONResponse({"error": "Invalid zip file"}, status_code=400)
+
+    scan = Scan(project_id=project_id, user_id=user.id, status="running")
+    db.add(scan)
+    db.commit()
+    db.refresh(scan)
+
+    asyncio.create_task(_run_scan_background(scan.id, project_id, user, SessionLocal, scan_path=str(scan_dir), cleanup_path=str(scan_dir)))
+
+    return JSONResponse({"scan_id": scan.id, "status": "running"})
 
 
 @app.post("/api/projects/{project_id}/delete")

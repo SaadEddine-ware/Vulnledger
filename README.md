@@ -1,6 +1,6 @@
 # VulnLedger CLI
 
-[![CI](https://github.com/AKUMA-creator-ng/Vulnledger/actions/workflows/ci.yml/badge.svg)](https://github.com/AKUMA-creator-ng/Vulnledger/actions/workflows/ci.yml)
+[![CI](https://github.com/SaadEddine-ware/Vulnledger/actions/workflows/ci.yml/badge.svg)](https://github.com/SaadEddine-ware/Vulnledger/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)]()
 [![License](https://img.shields.io/badge/license-AGPL--3.0-red.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.2.0-green.svg)]()
@@ -82,7 +82,7 @@ vulnledger --help
 ## Development
 
 ```bash
-git clone https://github.com/AKUMA-creator-ng/Vulnledger.git
+git clone https://github.com/SaadEddine-ware/Vulnledger.git
 cd Vulnledger
 python -m venv venv
 source venv/bin/activate

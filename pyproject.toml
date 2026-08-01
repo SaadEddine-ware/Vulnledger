@@ -20,11 +20,12 @@ dependencies = [
     "click>=8.0",
     "httpx>=0.24",
     "rich>=13",
+    "pillow>=10.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/AKUMA-creator-ng/Vulnledger"
-Source = "https://github.com/AKUMA-creator-ng/Vulnledger"
+Homepage = "https://github.com/SaadEddine-ware/Vulnledger"
+Source = "https://github.com/SaadEddine-ware/Vulnledger"
 
 [project.scripts]
 vulnledger = "cli.simple_cli:main"

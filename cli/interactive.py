@@ -7,13 +7,22 @@ UI layer. Calls scan_project_and_report from main.py for the actual scan.
 import sys
 import time
 import threading
-import select
-import tty
-import termios
 import atexit
 from pathlib import Path
 
-from PIL import Image, ImageEnhance
+# POSIX-only terminal controls; plain input() is used on Windows instead.
+try:
+    import select
+    import tty
+    import termios
+except ImportError:  # pragma: no cover - Windows
+    select = tty = termios = None
+
+# Pillow is only needed for the legacy image splash (the optional 'full' extra).
+try:
+    from PIL import Image, ImageEnhance
+except ImportError:  # pragma: no cover - optional dependency
+    Image = ImageEnhance = None
 from rich.console import Console, Group
 from rich.live import Live
 from rich.text import Text
@@ -91,7 +100,7 @@ def _render_halfblocks(img, width):
 
 
 def render_bust_segments(width):
-    if BUST_IMAGE is None:
+    if BUST_IMAGE is None or Image is None:
         return [], []
     img = Image.open(str(BUST_IMAGE)).convert("RGB")
     w_h, h_h = img.size
@@ -204,7 +213,7 @@ def run_splash_animation(img_width):
 
 # ───────────────────────── INPUT PHASE ─────────────────────────
 def get_project_path(top_lines, bot_lines, img_width):
-    if not sys.stdin.isatty():
+    if not sys.stdin.isatty() or termios is None:
         try:
             val = input().strip()
         except (EOFError, KeyboardInterrupt):

@@ -14,13 +14,24 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
 ]
 dependencies = [
     "click>=8.0",
     "httpx>=0.24",
     "rich>=13",
-    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+# Installed console script (cli.simple_cli) does not need Pillow.
+full = ["pillow>=10.0"]  # legacy image-based interactive mode
+test = ["pytest>=7.0"]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: needs a real Syft binary; excluded from the default unit run",
 ]
 
 [project.urls]

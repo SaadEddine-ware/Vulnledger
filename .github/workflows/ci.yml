@@ -2,12 +2,22 @@ name: CI
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
+env:
+  # Windows redirects default to cp1252; Rich tables use box-drawing glyphs.
+  PYTHONIOENCODING: utf-8
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: unit (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -17,16 +27,54 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install Syft
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-
-      - name: Install package
+      - name: Install package and test deps
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest
+          python -m pip install -e ".[test]"
 
-      - name: Run tests
+      # Console script must be on PATH on both Ubuntu and Windows after install.
+      - name: Smoke test console script
+        run: vulnledger --help
+
+      # Hermetic: no Syft binary and no OSV.dev traffic. Shelling out to real
+      # tools is isolated in tests/test_integration.py and the syft-smoke job.
+      - name: Run unit tests
+        run: python -m pytest tests/ -v --tb=short -m "not integration"
+
+  syft-smoke:
+    name: real syft (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Official Anchore action: pinned version, works natively on Windows
+      # (no curl | sh), and adds Syft to PATH for subsequent steps.
+      - name: Install Syft
+        uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          syft-version: v1.57.2
+
+      - name: Verify Syft binary
+        run: syft version
+
+      - name: Install package and test deps
         run: |
-          python -m pytest tests/ -v --tb=short
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+
+      - name: Smoke test console script
+        run: vulnledger --help
+
+      # Real Syft, but no OSV.dev calls: checks our subprocess/JSON contract.
+      - name: Run integration test
+        run: python -m pytest tests/test_integration.py -v --tb=short -m integration

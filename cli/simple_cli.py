@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-vulnledger_simple_cli.py — Simple, portable CLI interface for VULNLEDGER.
+vulnledger_simple_cli.py - Simple, portable CLI interface for VULNLEDGER.
 
 This version is designed to work in ANY environment:
   - Real terminals (iTerm2, GNOME Terminal, Kitty, etc.)
@@ -48,7 +48,19 @@ except ImportError:
     sys.exit(1)
 
 
-# ───────────────────────── THEME ─────────────────────────
+# Safety net for dynamic text (package names, exception messages): Windows
+# pipes default to cp1252, so degrade unencodable glyphs instead of crashing.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except (AttributeError, OSError, ValueError):
+        pass
+
+# No artificial delays when output is captured (CI, tests, piping).
+_ANIMATE = sys.stdout.isatty()
+
+
+# ------------------------- THEME -------------------------
 THEME = Theme({
     "primary":    "bold #00ffcc",
     "accent":     "bold #ff2e88",
@@ -63,7 +75,7 @@ THEME = Theme({
 console = Console(theme=THEME)
 
 
-# ───────────────────────── ASCII BANNER ─────────────────────────
+# ------------------------- ASCII BANNER -------------------------
 # This ASCII art shows the marble bust concept in pure text form.
 # The face area is replaced with a "void" containing the VULNLEDGER text.
 # Design: classical bust silhouette with a black void where the face
@@ -79,9 +91,9 @@ BUST_ASCII = r"""
             -#%%*=.          ............          .=*%%#-
            .+%%+.          .::::::::::::::.          .+%%+.
            -%%*          .::      VULN      ::.          *%%-
-           -%%*         .::    LEDGER ◄◄    ::.         *%%-
+           -%%*         .::    LEDGER <<    ::.         *%%-
            -%%*         .::      VULN      ::.         *%%-
-           -%%*         .::    LEDGER ◄◄    ::.         *%%-
+           -%%*         .::    LEDGER <<    ::.         *%%-
            -%%*          .::      VULN      ::.          *%%-
             +%%+.          .::::::::::::::.          .+%%+
             -#%%*=.          ............          .=*%%#-
@@ -95,14 +107,14 @@ BUST_ASCII = r"""
 """
 
 
-# Banner renderer — VULNLEDGER is already embedded in the ASCII art above.
+# Banner renderer - VULNLEDGER is already embedded in the ASCII art above.
 # This function is kept for compatibility but just returns the art as-is.
 def render_banner() -> str:
     """Return the bust ASCII art with VULNLEDGER text already embedded."""
     return BUST_ASCII.strip("\n")
 
 
-# ───────────────────────── ANIMATED SPLASH ─────────────────────────
+# ------------------------- ANIMATED SPLASH -------------------------
 def show_splash():
     """Show the splash screen with the bust ASCII art and VULNLEDGER banner.
 
@@ -121,23 +133,24 @@ def show_splash():
 
     # Boot messages (printed sequentially, no live update)
     boot_msgs = [
-        ("ok",     "●", "initializing vulnledger engine v1.0.0"),
-        ("info",   "●", "loading SBOM catalog (SPDX · CycloneDX · SWID)"),
-        ("info",   "●", "loading CVE/NVD & GHSA advisory feeds"),
-        ("info",   "●", "loading compliance rulesets (EU CRA · NIST SSDF · ISO 27001)"),
-        ("ok",     "●", "ready — awaiting target"),
+        ("ok",     "*", "initializing vulnledger engine v1.0.0"),
+        ("info",   "*", "loading SBOM catalog (SPDX - CycloneDX - SWID)"),
+        ("info",   "*", "loading CVE/NVD & GHSA advisory feeds"),
+        ("info",   "*", "loading compliance rulesets (EU CRA - NIST SSDF - ISO 27001)"),
+        ("ok",     "*", "ready - awaiting target"),
     ]
     for style, icon, msg in boot_msgs:
         console.print(f"  [{style}]{icon}[/{style}] {msg}")
-        # Small delay for visual effect — comment out if running in CI
-        try:
-            time.sleep(0.15)
-        except KeyboardInterrupt:
-            pass
+        # Small delay for visual effect only on a real terminal.
+        if _ANIMATE:
+            try:
+                time.sleep(0.15)
+            except KeyboardInterrupt:
+                pass
     console.print()
 
 
-# ───────────────────────── PROJECT PATH INPUT ─────────────────────────
+# ------------------------- PROJECT PATH INPUT -------------------------
 def get_project_path(prefill: str = "") -> str:
     """Prompt the user for a project path using standard input().
 
@@ -147,14 +160,14 @@ def get_project_path(prefill: str = "") -> str:
         return prefill
 
     console.print(Panel.fit(
-        "[primary]● ENTER PROJECT PATH TO SCAN[/primary]",
+        "[primary]* ENTER PROJECT PATH TO SCAN[/primary]",
         border_style="primary",
     ))
     console.print()
 
-    # Use standard input() — works everywhere
+    # Use standard input() - works everywhere
     try:
-        path = input("  ❯ ").strip()
+        path = input("  > ").strip()
     except EOFError:
         # In non-interactive environments, return empty
         return ""
@@ -165,7 +178,7 @@ def get_project_path(prefill: str = "") -> str:
     return path
 
 
-# ───────────────────────── SCAN PROGRESS ─────────────────────────
+# ------------------------- SCAN PROGRESS -------------------------
 def show_scan_progress(project_path: str):
     """Show scan progress messages sequentially.
 
@@ -173,7 +186,7 @@ def show_scan_progress(project_path: str):
     so it works in any environment."""
     console.print()
     console.print(Panel.fit(
-        f"[primary]● scanning[/primary] [muted]{project_path}[/muted]",
+        f"[primary]* scanning[/primary] [muted]{project_path}[/muted]",
         border_style="primary",
     ))
     console.print()
@@ -183,20 +196,40 @@ def show_scan_progress(project_path: str):
         ("info", "detecting manifests (package.json, requirements.txt, pom.xml, go.mod) ..."),
         ("info", "resolving dependencies ..."),
         ("info", "querying CVE/NVD & GHSA advisories ..."),
-        ("info", "checking compliance (EU CRA · NIST SSDF · ISO 27001) ..."),
-        ("info", "writing SBOM reports (SPDX · CycloneDX) ..."),
+        ("info", "checking compliance (EU CRA - NIST SSDF - ISO 27001) ..."),
+        ("info", "writing SBOM reports (SPDX - CycloneDX) ..."),
     ]
     for style, msg in progress_msgs:
         console.print(f"  [{style}]{msg}[/{style}]")
-        try:
-            time.sleep(0.2)
-        except KeyboardInterrupt:
-            pass
+        if _ANIMATE:
+            try:
+                time.sleep(0.2)
+            except KeyboardInterrupt:
+                pass
 
 
-# ───────────────────────── SCAN RESULTS ─────────────────────────
+# ------------------------- SCAN RESULTS -------------------------
 def render_scan_results(project_path: str, results: dict):
     """Render the scan results using rich tables (works in any environment)."""
+    # Never show an empty "clean" report when the scan actually failed. Use
+    # Text (not markup) because exception messages may contain [brackets].
+    if results.get("error"):
+        console.print()
+        console.print(Panel.fit(
+            Text("SCAN FAILED\n" + str(results["error"]), style="err"),
+            border_style="err",
+        ))
+        console.print()
+        return
+
+    # A skip, a failed lookup or an unmapped ecosystem means the scan is not a
+    # clean bill of health, even when no vulnerabilities were returned.
+    partial = bool(
+        results.get("partial")
+        or results.get("warnings")
+        or results.get("status") == "INCOMPLETE"
+    )
+
     console.print()
     console.print(Panel.fit(
         f"[title]VULNLEDGER SCAN REPORT[/title]",
@@ -248,12 +281,16 @@ def render_scan_results(project_path: str, results: dict):
                 v.get("cve", ""),
                 v.get("package", ""),
                 v.get("version", ""),
-                v.get("fixed_in", "—"),
+                v.get("fixed_in", "-"),
             )
         console.print(table)
         console.print()
+    elif partial:
+        console.print("  [warn]! No vulnerabilities found in the packages that were checked.[/warn]")
+        console.print("  [warn]  Scan incomplete - this is NOT a clean bill of health.[/warn]")
+        console.print()
     else:
-        console.print("  [ok]✓ No vulnerabilities found.[/ok]")
+        console.print("  [ok]OK No vulnerabilities found.[/ok]")
         console.print()
 
     # Compliance
@@ -271,10 +308,12 @@ def render_scan_results(project_path: str, results: dict):
         comp_table.add_column("Notes")
         for std, info in compliance.items():
             status = info.get("status", "unknown")
-            if status == "met":
-                status_str = "[ok]✓ MET[/ok]"
+            if partial and status == "met":
+                status_str = "[warn]? UNVERIFIED[/warn]"
+            elif status == "met":
+                status_str = "[ok]OK MET[/ok]"
             elif status == "not_met":
-                status_str = "[err]✗ NOT MET[/err]"
+                status_str = "[err]X NOT MET[/err]"
             else:
                 status_str = "[warn]? UNKNOWN[/warn]"
             comp_table.add_row(std, status_str, info.get("notes", ""))
@@ -284,27 +323,45 @@ def render_scan_results(project_path: str, results: dict):
     # Reports written
     reports = results.get("reports_written", [])
     if reports:
-        console.print("  [primary]● Reports written:[/primary]")
+        console.print("  [primary]* Reports written:[/primary]")
         for r in reports:
             console.print(f"    [muted]{r}[/muted]")
         console.print()
 
-    # Final status
-    has_critical = summary.get("critical", 0) > 0 or summary.get("high", 0) > 0
-    if has_critical:
+    # Final status: incomplete always wins over a clean-looking result.
+    if partial:
+        warnings = list(results.get("warnings", []))
+        unchecked = results.get("unchecked", len(warnings))
+        lines = [f"PARTIAL SCAN - {unchecked} package(s) could not be checked."]
+        lines.extend(str(w) for w in warnings[:20])
+        if len(warnings) > 20:
+            lines.append(f"... and {len(warnings) - 20} more")
+        console.print()
+        console.print(Panel(
+            Text("\n".join(lines), style="warn"),  # Text: warnings may contain [brackets]
+            title="INCOMPLETE SCAN",
+            border_style="warn",
+        ))
+        console.print()
         console.print(Panel.fit(
-            "[err]✗ COMPLIANCE: NOT MET[/err]   [muted]· see vulnerabilities above[/muted]",
+            "[warn]! INCOMPLETE - COMPLIANCE UNVERIFIED[/warn]   "
+            "[muted]- partial scan, see warnings above[/muted]",
+            border_style="warn",
+        ))
+    elif vulns or summary.get("critical", 0) > 0 or summary.get("high", 0) > 0:
+        console.print(Panel.fit(
+            "[err]X COMPLIANCE: NOT MET[/err]   [muted]- see vulnerabilities above[/muted]",
             border_style="err",
         ))
     else:
         console.print(Panel.fit(
-            "[ok]✓ COMPLIANCE: MET[/ok]   [muted]· all checks passed[/muted]",
+            "[ok]OK COMPLIANCE: MET[/ok]   [muted]- all checks passed[/muted]",
             border_style="ok",
         ))
     console.print()
 
 
-# ───────────────────────── PLUG-IN: YOUR SCANNER ─────────────────────────
+# ------------------------- PLUG-IN: YOUR SCANNER -------------------------
 def run_scan(project_path: str) -> dict:
     """Run the real VulnLedger scanner (Syft + OSV.dev).
 
@@ -314,25 +371,43 @@ def run_scan(project_path: str) -> dict:
     t0 = time.time()
 
     try:
-        from .main import run_syft, lookup_osv, map_ecosystem
+        from .main import (
+            run_syft, lookup_osv, component_ecosystem, split_lookup_result,
+        )
 
         sbom = run_syft(project_path)
         components = sbom.get("components", [])
 
         all_vulns = []
+        warnings = []
+        checked = 0
+        unchecked = 0
         for comp in components:
             name = comp.get("name", "")
             version = comp.get("version", "")
-            purl = comp.get("purl", "")
-            ecosystem = "PyPI"
-            if purl:
-                parts = purl.split("/")
-                if len(parts) > 1:
-                    eco = parts[0].split(":")[-1] if ":" in parts[0] else parts[0]
-                    ecosystem = map_ecosystem(eco)
-            if name and version:
-                found = lookup_osv(name, version, ecosystem)
-                all_vulns.extend(found)
+            if not name or not version:
+                unchecked += 1
+                warnings.append(
+                    f"component missing name/version "
+                    f"({name or '<unknown>'}=={version or '<unknown>'}) - not checked"
+                )
+                continue
+            ecosystem = component_ecosystem(comp)
+            if not ecosystem:
+                unchecked += 1
+                purl = comp.get("purl", "")
+                warnings.append(
+                    f"unsupported ecosystem for {name}=={version} "
+                    f"(purl={purl or 'none'}) - package not checked"
+                )
+                continue
+            found, warning = split_lookup_result(lookup_osv(name, version, ecosystem))
+            all_vulns.extend(found)
+            if warning:
+                unchecked += 1
+                warnings.append(warning)
+            else:
+                checked += 1
 
         duration = time.time() - t0
 
@@ -351,9 +426,10 @@ def run_scan(project_path: str) -> dict:
                 "cve": v["cve_id"],
                 "package": v["package_name"],
                 "version": v["installed_version"],
-                "fixed_in": v["fixed_version"] if v["fixed_version"] != "unfixed" else "\u2014",
+                "fixed_in": v["fixed_version"] if v["fixed_version"] != "unfixed" else "-",
             })
 
+        partial = bool(warnings)
         return {
             "duration_sec": round(duration, 2),
             "summary": {
@@ -362,24 +438,35 @@ def run_scan(project_path: str) -> dict:
                 "medium": summary.get("medium", 0),
                 "low": summary.get("low", 0),
                 "total_deps": len(components),
+                "checked": checked,
+                "unchecked": unchecked,
             },
+            "status": "INCOMPLETE" if partial else "COMPLETE",
+            "partial": partial,
+            "unchecked": unchecked,
+            "warnings": warnings,
             "vulnerabilities": vulns,
             "compliance": {},
             "reports_written": [],
         }
 
-    except Exception as e:
+    except (Exception, SystemExit) as e:
+        msg = str(e) or type(e).__name__
+        if isinstance(e, SystemExit):
+            code = e.code
+            msg = f"scan aborted (exit {code})" if code not in (None, 0, "") else msg
         return {
             "duration_sec": round(time.time() - t0, 2),
             "summary": {"critical": 0, "high": 0, "medium": 0, "low": 0, "total_deps": 0},
             "vulnerabilities": [],
             "compliance": {},
             "reports_written": [],
-            "error": str(e),
+            "error": msg,
+            "error_type": type(e).__name__,
         }
 
 
-# ───────────────────────── MAIN ─────────────────────────
+# ------------------------- MAIN -------------------------
 def main():
     args = sys.argv[1:]
     if "--help" in args or "-h" in args:
@@ -408,11 +495,19 @@ def main():
 
     # 4) Run scan
     results = run_scan(path)
+    if results.get("error"):
+        console.print(Text(f"Scan failed: {results['error']}", style="err"))
+        return 1
 
-    # 5) Results
+    # 5) Results. Exit codes: 0 complete/clean, 1 fatal, 2 incomplete,
+    # 3 complete with findings.
     console.clear()
     show_splash_compact()
     render_scan_results(path, results)
+    if results.get("partial") or results.get("status") == "INCOMPLETE":
+        return 2
+    if results.get("vulnerabilities"):
+        return 3
     return 0
 
 

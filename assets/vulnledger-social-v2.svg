@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="VulnLedger v2 social preview card">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05080d"/>
+      <stop offset="0.6" stop-color="#0a1219"/>
+      <stop offset="1" stop-color="#071319"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#00ffcc" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#00ffcc" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1b2a35" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)" opacity="0.45"/>
+  <circle cx="930" cy="210" r="230" fill="url(#glow)" opacity="0.3" filter="url(#soft)"/>
+  <circle cx="220" cy="520" r="180" fill="url(#glow)" opacity="0.18" filter="url(#soft)"/>
+
+  <g font-family="Consolas, 'Courier New', monospace">
+    <text x="80" y="118" fill="#e6edf3" font-size="72" font-weight="700" letter-spacing="2">VULN<tspan fill="#00ffcc">LEDGER</tspan></text>
+    <text x="84" y="164" fill="#8b949e" font-size="22" letter-spacing="3">SBOM  /  VULNERABILITIES  /  CI GATES</text>
+
+    <text x="80" y="246" fill="#e6edf3" font-size="30">Know what is in your project.</text>
+    <text x="80" y="292" fill="#c9d1d9" font-size="25">Fail when the scan is not trustworthy.</text>
+
+    <rect x="80" y="344" width="1040" height="136" rx="18" fill="#0b141c" stroke="#22333f" stroke-width="2"/>
+    <text x="112" y="392" fill="#00ffcc" font-size="22">$</text>
+    <text x="146" y="392" fill="#e6edf3" font-size="22">vulnledger ./project</text>
+    <text x="112" y="432" fill="#8b949e" font-size="19">*</text>
+    <text x="146" y="432" fill="#c9d1d9" font-size="19">Syft -&gt; CycloneDX -&gt; OSV.dev</text>
+    <text x="112" y="464" fill="#28c840" font-size="19">exit 0 / 1 / 2 / 3</text>
+
+    <g font-size="18">
+      <rect x="80" y="520" width="248" height="52" rx="26" fill="#00ffcc" fill-opacity="0.12" stroke="#00ffcc" stroke-opacity="0.5"/>
+      <text x="112" y="553" fill="#00ffcc">LOCAL SBOM</text>
+      <rect x="348" y="520" width="248" height="52" rx="26" fill="#00ffcc" fill-opacity="0.08" stroke="#00ffcc" stroke-opacity="0.35"/>
+      <text x="380" y="553" fill="#9fe8d8">NO API KEY</text>
+      <rect x="616" y="520" width="248" height="52" rx="26" fill="#00ffcc" fill-opacity="0.08" stroke="#00ffcc" stroke-opacity="0.35"/>
+      <text x="648" y="553" fill="#9fe8d8">WINDOWS READY</text>
+      <rect x="884" y="520" width="236" height="52" rx="26" fill="#00ffcc" fill-opacity="0.08" stroke="#00ffcc" stroke-opacity="0.35"/>
+      <text x="916" y="553" fill="#9fe8d8">AGPL-3.0</text>
+    </g>
+  </g>
+</svg>

@@ -20,7 +20,8 @@
   <a href="#usage">Usage</a> •
   <a href="#exit-codes">Exit Codes</a> •
   <a href="#troubleshooting">Troubleshooting</a> •
-  <a href="#development">Development</a>
+  <a href="#development">Development</a> •
+  <a href="#publishing-to-pypi">Publishing</a>
 </p>
 
 ---
@@ -336,6 +337,23 @@ GitHub Actions (`.github/workflows/ci.yml`) runs:
 - Hermetic unit/CLI matrix on Ubuntu + Windows, Python 3.10/3.12/3.13: `pytest -m "not integration"`
 - Pinned Syft smoke job on Ubuntu + Windows (Syft `v1.57.2`)
 - Console-script smoke: `vulnledger --help`
+
+## Publishing to PyPI
+
+The PyPI project is `vulnledger-v2` (normalized from `Vulnledger_v2`). Publishing is handled by `.github/workflows/publish-pypi.yml` (`Publish to PyPI`) using the GitHub environment `pypi` and the environment secret `PYPI_API_TOKEN`.
+
+To publish a release:
+
+1. Bump `version` in `pyproject.toml`.
+2. Commit and push the change.
+3. Create and push a matching tag:
+
+```bash
+git tag v0.2.1
+git push origin v0.2.1
+```
+
+The workflow also supports manual `workflow_dispatch` from the Actions tab. Never commit the PyPI token to the repository.
 
 ## Security / Reporting behavior
 

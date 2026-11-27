@@ -286,6 +286,13 @@ $env:PYTHONUTF8 = "1"
 </details>
 
 <details>
+<summary><strong>Unpinned Python requirements are ignored</strong></summary>
+
+VulnLedger enables Syft's minimum-version guess for Python requirements, so `requests>=2.20.0` is checked as `requests==2.20.0`. Use a lock file or exact pins for deterministic audit results.
+
+</details>
+
+<details>
 <summary><strong>Scan is INCOMPLETE (exit 2)</strong></summary>
 
 This means not all packages were checked (OSV lookup failure, unmapped/unsupported ecosystem, or missing component metadata). This is intentional and not a clean result.

@@ -33,11 +33,13 @@ def print_banner():
 def run_syft(target_path: str) -> dict:
     # Syft may be installed outside PATH (common on Windows) or pinned by CI.
     syft_bin = os.environ.get("VULNLEDGER_SYFT") or "syft"
+    env = os.environ.copy()
+    env.setdefault("SYFT_PYTHON_GUESS_UNPINNED_REQUIREMENTS", "true")
     try:
         result = subprocess.run(
             [syft_bin, target_path, "-o", "cyclonedx-json"],
             capture_output=True, text=True, timeout=120,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=env,
         )
         if result.returncode != 0:
             console.print(f"[red]Syft error:[/] {result.stderr[:500]}", style="bold red")
@@ -439,7 +441,7 @@ def scan_project_and_report(target_path: str, sbom_only: bool = False):
         sbom = run_syft(target_path)
         progress.remove_task(task)
 
-    components = sbom.get("components", [])
+    components = [c for c in sbom.get("components", []) if c.get("type") != "file"]
     component_count = len(components)
     console.print(f"[bold]Found[/] {component_count} components")
 

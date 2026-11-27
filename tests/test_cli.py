@@ -157,6 +157,7 @@ def test_run_syft_honors_binary_override(monkeypatch):
     assert cli_main.run_syft(".") == {"components": []}
     assert calls[0][0] == ["fake-syft", ".", "-o", "cyclonedx-json"]
     assert calls[0][1]["encoding"] == "utf-8"
+    assert calls[0][1]["env"]["SYFT_PYTHON_GUESS_UNPINNED_REQUIREMENTS"] == "true"
 
 
 def test_scan_project_mocks_subprocess_and_http(tmp_path, monkeypatch):
@@ -179,6 +180,27 @@ def test_scan_project_mocks_subprocess_and_http(tmp_path, monkeypatch):
     assert vuln["cve_id"] == "CVE-2024-0001"
     assert vuln["severity"] == "HIGH"
     assert vuln["fixed_version"] == "2.31.1"
+
+
+def test_scan_project_ignores_file_components(monkeypatch, tmp_path):
+    sbom = {
+        "components": [
+            {"type": "file", "name": "/requirements.txt"},
+            {"name": "requests", "version": "2.31.0", "purl": "pkg:pypi/requests@2.31.0"},
+        ]
+    }
+    monkeypatch.setattr(cli_main, "run_syft", lambda path: sbom)
+    monkeypatch.setattr(
+        cli_main.httpx, "post",
+        lambda *a, **k: FakeResponse({"vulns": []}),
+    )
+
+    result = cli_main.scan_project_and_report(str(tmp_path))
+
+    assert result["component_count"] == 1
+    assert result["unchecked"] == 0
+    assert result["partial"] is False
+    assert result["status"] == "COMPLETE"
 
 
 # ─── partial scan regressions ──────────────────────────────────────────────

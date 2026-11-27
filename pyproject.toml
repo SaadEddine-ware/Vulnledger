@@ -3,9 +3,10 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vulnledger"
+name = "vulnledger-v2"
 version = "0.2.1"
 description = "Generate SBOMs and scan dependencies for vulnerabilities in one command"
+readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "AGPL-3.0"}
 authors = [{name = "VulnLedger"}]
@@ -37,6 +38,7 @@ markers = [
 [project.urls]
 Homepage = "https://github.com/SaadEddine-ware/Vulnledger"
 Source = "https://github.com/SaadEddine-ware/Vulnledger"
+PyPI = "https://pypi.org/project/vulnledger-v2/"
 
 [project.scripts]
 vulnledger = "cli.simple_cli:main"

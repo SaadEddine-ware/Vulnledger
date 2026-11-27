@@ -187,7 +187,7 @@ vulnledger --help
 From PyPI (when published):
 
 ```bash
-python -m pip install vulnledger
+python -m pip install vulnledger-v2
 ```
 
 Optional extras:

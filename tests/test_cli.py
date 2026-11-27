@@ -120,6 +120,24 @@ def test_run_scan_without_syft_or_osv(monkeypatch, tmp_path):
     assert results["vulnerabilities"][0]["package"] == "requests"
 
 
+def test_run_scan_ignores_file_components(monkeypatch, tmp_path):
+    sbom = {
+        "components": [
+            {"type": "file", "name": "/requirements.txt"},
+            {"name": "requests", "version": "2.31.0", "purl": "pkg:pypi/requests@2.31.0"},
+        ]
+    }
+    monkeypatch.setattr(cli_main, "run_syft", lambda path: sbom)
+    monkeypatch.setattr(cli_main, "lookup_osv", lambda name, version, ecosystem: ([], None))
+
+    results = simple_cli.run_scan(str(tmp_path))
+
+    assert results["summary"]["total_deps"] == 1
+    assert results["summary"]["unchecked"] == 0
+    assert results["partial"] is False
+    assert results["status"] == "COMPLETE"
+
+
 def test_run_syft_honors_binary_override(monkeypatch):
     """Verify the subprocess contract without launching a real Syft binary."""
     calls = []

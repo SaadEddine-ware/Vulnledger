@@ -383,6 +383,8 @@ def run_scan(project_path: str) -> dict:
         checked = 0
         unchecked = 0
         for comp in components:
+            if comp.get("type") == "file":
+                continue
             name = comp.get("name", "")
             version = comp.get("version", "")
             if not name or not version:
@@ -437,7 +439,7 @@ def run_scan(project_path: str) -> dict:
                 "high": summary.get("high", 0),
                 "medium": summary.get("medium", 0),
                 "low": summary.get("low", 0),
-                "total_deps": len(components),
+                "total_deps": checked + unchecked,
                 "checked": checked,
                 "unchecked": unchecked,
             },

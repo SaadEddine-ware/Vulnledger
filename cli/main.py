@@ -21,7 +21,7 @@ console = Console()
 
 # Keep all displayed text ASCII: Windows consoles default to cp1252 and Rich's
 # legacy Windows renderer raises UnicodeEncodeError on non-cp1252 glyphs.
-BANNER = """[bold red]##   ##[/]  [bold]VulnLedger[/] [dim]v0.2.0[/]
+BANNER = """[bold red]##   ##[/]  [bold]VulnLedger[/] [dim]v0.2.1[/]
 [bold red]##===##[/]  [dim]SBOM Generator & Vulnerability Scanner[/]
 """
 
@@ -530,7 +530,7 @@ def scan_project_and_report(target_path: str, sbom_only: bool = False):
 
 
 @click.group(invoke_without_command=True)
-@click.version_option(version="0.2.0", prog_name="vulnledger")
+@click.version_option(version="0.2.1", prog_name="vulnledger")
 @click.pass_context
 def cli(ctx):
     """VulnLedger - SBOM Generator & Vulnerability Tracker"""
@@ -569,7 +569,7 @@ def scan(target: str, output: str, format: str, sbom_only: bool, no_banner: bool
 def version():
     """Show version information."""
     print_banner()
-    console.print("[bold]Version:[/]  0.2.0")
+    console.print("[bold]Version:[/]  0.2.1")
     console.print("[bold]Engine:[/]   Syft")
     console.print("[bold]Vuln DB:[/]  OSV.dev")
 

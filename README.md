@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/SaadEddine-ware/Vulnledger/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SaadEddine-ware/Vulnledger/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://www.python.org/downloads/"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-00ffcc?style=for-the-badge&labelColor=0d1117"></a>
-  <a href="https://github.com/SaadEddine-ware/Vulnledger/releases"><img alt="Version v0.2.0" src="https://img.shields.io/badge/version-v0.2.0-28c840?style=for-the-badge&labelColor=0d1117"></a>
+  <a href="https://github.com/SaadEddine-ware/Vulnledger/releases"><img alt="Version v0.2.1" src="https://img.shields.io/badge/version-v0.2.1-28c840?style=for-the-badge&labelColor=0d1117"></a>
   <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-ff2e88?style=for-the-badge&labelColor=0d1117"></a>
   <a href="https://github.com/anchore/syft/releases/tag/v1.57.2"><img alt="Syft v1.57.2" src="https://img.shields.io/badge/syft-v1.57.2-febc2e?style=for-the-badge&labelColor=0d1117"></a>
   <a href="https://osv.dev/"><img alt="OSV.dev" src="https://img.shields.io/badge/lookup-OSV.dev-ff5f57?style=for-the-badge&labelColor=0d1117"></a>
